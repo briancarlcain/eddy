@@ -12,6 +12,10 @@
   `npm run build` and commit `index.html`. `npm test` fails if `index.html` is stale (test/build.test.mjs).
 - Run `npm test` before every push. Check UI changes in a real browser (headless Chromium is in /opt/pw-browsers).
 
+## Web and mobile (the owner's standing preference)
+- Every new or changed feature goes to both: the web build (`npm run build`) and the phone app build
+  (`node build.mjs app`). Check each at phone and desktop widths.
+
 ## Data
 - `data/rivers/*.json` are the source of truth. `scripts/rivers/*.js` are old generators that would overwrite hand
   edits (they blank `note` and `notes`): do not rerun them.

@@ -72,6 +72,14 @@ export default function GearCost({ L, crew, start }) {
         </div>
       </div>
 
+      {grp && (L.discount > 0 || L.tax > 0) && (
+        <div className="cbSums">
+          <div className="cbRow"><span>Subtotal</span><span>{usd(L.subtotal)}</span></div>
+          {L.discount > 0 && <div className="cbRow"><span>Discounts</span><span>−{usd(L.discount)}</span></div>}
+          {L.tax > 0 && <div className="cbRow"><span>Tax</span><span>{usd(L.tax)}</span></div>}
+        </div>
+      )}
+
       {attn > 0 && (
         <div className="gwarn">
           {attn} {attn === 1 ? 'item needs' : 'items need'} attention on the Gear tab. These numbers may change.
@@ -170,7 +178,9 @@ function Item({ i, v, max, color, open, onOpen, L, crew, pid }) {
       {open && (
         <div className="cbDetail">
           <div className="cbRow"><span>Rented</span><span>{qty(i.rent)} {i.rent === 1 ? 'unit' : 'units'}</span></div>
-          {price && <div className="cbRow"><span>Price each</span><span>{price}{i.unit > 0 && price.includes('/day') ? ` = ${usd(i.unit)}` : ''}</span></div>}
+          {price && <div className="cbRow"><span>Price each</span><span>{price}{i.list > 0 && price.includes('/day') ? ` = ${usd(i.list)}` : ''}</span></div>}
+          {i.off > 0 && <div className="cbRow"><span>Discount each</span><span>−{usd(i.off)}</span></div>}
+          {i.list > 0 && (i.tax > 0 || i.raw.tx) && <div className="cbRow"><span>Tax each</span><span>{i.raw.tx ? 'Exempt' : usd(i.tax)}</span></div>}
           <div className="cbRow"><span>Group total</span><span>{usd(i.total)}</span></div>
           {pid ? (
             <>
