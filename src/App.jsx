@@ -2140,9 +2140,6 @@ function Gear({ s }) {
       )}
 
       <Step label="Rental days" value={t.rentDays !== undefined && String(t.rentDays) !== '' ? t.rentDays : L.days} onChange={(x) => s.set({ rentDays: x })} />
-      <div className="numRow mt">
-        <Num label="Tax rate %" value={t.taxRate} onChange={(x) => s.set({ taxRate: x })} />
-      </div>
       <div className="stats two mt">
         <button className="stat statTap" onClick={() => setCost('group')}>
           <div className="statNum">{usdCents(L.total)}</div>
@@ -4846,7 +4843,10 @@ function Ledger({ s }) {
 
   return (
     <>
-      <span className="label">Ledger</span>
+      <div className="numRow">
+        <Num label="Tax rate %" value={t.taxRate} onChange={(x) => s.set({ taxRate: x })} />
+      </div>
+      <span className="label mt">Ledger</span>
       <div className="tbl">
         <div className="tr2 th">
           <span className="tName">Name</span>
