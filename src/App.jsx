@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createRoot } from 'react-dom/client';
 import { BUILTIN_RIVERS, DEFAULT_RIVER, normalizeRiver } from './rivers.js';
 import GENERAL from '../data/general.json';
-import { bringForm, coverOf, ledger, num, priceMode, priceOf, unitList } from './gearLedger.js';
+import { bringForm, costOf, coverOf, ledger, num, priceMode, unitList } from './gearLedger.js';
 import { usdCents } from './gearCost.js';
 import { packInfo, flipParts, inOrder, moveShown, withSaved } from './gearPack.js';
 import { linkMembers } from './crewLink.js';
@@ -350,6 +350,7 @@ function summarize(a, b) {
   if (a.name !== b.name) out.push(`Renamed the trip to "${b.name}"`);
   if (a.start !== b.start || a.days !== b.days) out.push('Changed the trip dates');
   if ((a.rentDays || '') !== (b.rentDays || '')) out.push('Changed the rental days');
+  if ((a.taxRate || '') !== (b.taxRate || '')) out.push('Changed the tax rate');
   for (const [k, label] of Object.entries(KIND_LABEL)) {
     const A = new Map((a[k] || []).map((x) => [x.id, x]));
     const B = new Map((b[k] || []).map((x) => [x.id, x]));
@@ -1898,7 +1899,7 @@ const SPLIT_HELP = {
   nights: 'Pay for the nights you’re on the river. Someone aboard 10 of the group’s 40 total nights pays 10/40 (25%) of the cost.',
 };
 const REQ = { req: ['Required', '#9c3326'], rec: ['Recommended', '#a8722a'] };
-const usd = (n) => (n >= 0.005 ? '$' + n.toFixed(2) : '');
+const usd = (n) => (n >= 0.005 ? '$' + (Math.round(n * 100 + 1e-6) / 100).toFixed(2) : '');
 const TIPS = {
   bring: 'How many you can bring. Choose who uses each one: you, other people, or the group. You aren’t charged for what you bring.',
   price: 'Rental cost of one item. A flat fee is charged once; a per-day price is multiplied by the trip’s days. If both are entered, the lower cost is charged.',
@@ -1942,13 +1943,35 @@ function PriceField({ v, up, days }) {
       <div className="numRow">
         <Num usd label={mode === 'day' ? 'Price per day' : 'Price'} value={v[key]} onChange={(x) => up(key, x)} />
       </div>
+      <div className="chips">
+        <button type="button" className={'chip' + (v.dk ? ' on' : '')} aria-pressed={!!v.dk} onClick={() => up('dk', v.dk ? '' : 'pct')}>
+          Discounted
+        </button>
+        <button type="button" className={'chip' + (v.tx ? ' on' : '')} aria-pressed={!!v.tx} onClick={() => up('tx', !v.tx)}>
+          Tax exempt
+        </button>
+      </div>
+      {v.dk ? (
+        <>
+          <div className="chips">
+            {[['pct', '% off'], ['amt', '$ off']].map(([k, l]) => (
+              <button type="button" key={k} className={'chip' + (v.dk === k ? ' on' : '')} aria-pressed={v.dk === k} onClick={() => up('dk', k)}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="numRow">
+            <Num usd={v.dk === 'amt'} label={v.dk === 'amt' ? 'Off each item' : 'Percent off'} value={v.dv} onChange={(x) => up('dv', x)} />
+          </div>
+        </>
+      ) : null}
     </>
   );
 }
 
 // the same fields for every item, whether it is being added or edited
-function GearFields({ v, up, days, cats, T }) {
-  const unit = priceOf(v, days);
+function GearFields({ v, up, days, rate, cats, T }) {
+  const { list, unit } = costOf(v, days, rate);
   return (
     <>
       <Field label="Item" value={v.n} onChange={(e) => up('n', e.target.value)} />
@@ -1974,8 +1997,8 @@ function GearFields({ v, up, days, cats, T }) {
       {T.box('price')}
       <PriceField v={v} up={up} days={days} />
       <div className="muted mb">
-        {unit > 0
-          ? `Each item costs ${usd(unit)} for ${days} days.`
+        {list > 0
+          ? `Each item costs ${usdCents(unit)} for ${days} days.`
           : 'No price set: this item costs nothing.'}
       </div>
       <span className="label">Priority</span>
@@ -2117,6 +2140,9 @@ function Gear({ s }) {
       )}
 
       <Step label="Rental days" value={t.rentDays !== undefined && String(t.rentDays) !== '' ? t.rentDays : L.days} onChange={(x) => s.set({ rentDays: x })} />
+      <div className="numRow mt">
+        <Num label="Tax rate %" value={t.taxRate} onChange={(x) => s.set({ taxRate: x })} />
+      </div>
       <div className="stats two mt">
         <button className="stat statTap" onClick={() => setCost('group')}>
           <div className="statNum">{usdCents(L.total)}</div>
@@ -2981,18 +3007,21 @@ const Step = ({ label, hint, value, onChange, max }) => {
 function gearStatus(it) {
   if (it.count <= 0.005) return { text: 'Group total 0', k: 'none' };
   const cost = it.rent > 0.005 && it.total > 0 ? ' · ' + usd(it.total) + ' to rent' : '';
-  return { text: `Group total ${+it.count.toFixed(2)}${cost}`, k: it.rent > 0.005 ? 'rent' : 'own' };
+  const v = it.raw;
+  const off = num(v.dv) > 0 && v.dk ? (v.dk === 'pct' ? `${num(v.dv)}% off` : `${usdCents(num(v.dv))} off`) : '';
+  const marks = it.rent > 0.005 ? [off, v.tx && 'tax exempt'].filter(Boolean).map((x) => ' · ' + x).join('') : '';
+  return { text: `Group total ${+it.count.toFixed(2)}${cost}${marks}`, k: it.rent > 0.005 ? 'rent' : 'own' };
 }
 
 
 // edit an item's name, category, price and description, or remove it
 function ItemEdit({ it, s, days, cats, patch }) {
   const T = useTip();
-  const v = { n: it.name, c: it.cat, s: it.split, r: it.req, f: it.raw.f, d: it.raw.d, pm: it.raw.pm };
+  const v = { n: it.name, c: it.cat, s: it.split, r: it.req, f: it.raw.f, d: it.raw.d, pm: it.raw.pm, dk: it.raw.dk, dv: it.raw.dv, tx: it.raw.tx };
   return (
     <details className="gdet">
       <summary>Edit item</summary>
-      <GearFields v={v} up={(k, x) => patch({ [k]: x })} days={days} cats={cats} T={T} />
+      <GearFields v={v} up={(k, x) => patch({ [k]: x })} days={days} rate={s.trip.taxRate} cats={cats} T={T} />
       <Field area label="Description" value={it.raw.note || ''} onChange={(ev) => patch({ note: ev.target.value })} placeholder="What it is, sizes, where to rent it…" />
       <button className="btn ghost danger mt-s" onClick={() => window.confirm(`Remove ${it.name}?`) && s.drop('gear', it.id)}>
         Remove item
@@ -3295,13 +3324,13 @@ function AddGear({ s, days, cats, onDone }) {
   const up = (k, v) => setF({ ...f, [k]: v });
   return (
     <div className="card mt mb">
-      <GearFields v={f} up={up} days={days} cats={cats} T={T} />
+      <GearFields v={f} up={up} days={days} rate={s.trip.taxRate} cats={cats} T={T} />
       <Field area label="Description" value={f.note || ''} onChange={(ev) => up('note', ev.target.value)} placeholder="What it is, sizes, where to rent it…" />
       <button
         className="btn"
         disabled={!f.n.trim() || !f.c}
         onClick={() => {
-          s.push('gear', { n: f.n.trim(), c: f.c, s: f.s, r: f.r, pm: f.pm, f: f.f, d: f.d, ...(f.note && f.note.trim() ? { note: f.note.trim() } : {}), e: {} });
+          s.push('gear', { n: f.n.trim(), c: f.c, s: f.s, r: f.r, pm: f.pm, f: f.f, d: f.d, ...(f.dk ? { dk: f.dk, dv: f.dv } : {}), ...(f.tx ? { tx: true } : {}), ...(f.note && f.note.trim() ? { note: f.note.trim() } : {}), e: {} });
           setF({ n: '', c: f.c, s: f.s, pm: 'flat', f: '', d: '', r: '', note: '' });
           onDone();
         }}

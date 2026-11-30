@@ -273,3 +273,34 @@ console.log('gear tests passed');
     near(Math.round(t.reduce((a, b) => a + b, 0) * 100), f * 100, 'adds up');
   }
 }
+// discounts come off first, then tax; exempt items are not taxed; the receipt and the shares add up
+{
+  const gear = [
+    { id: 'a', n: 'Raft', f: 100, rn: 2, ra: 'group', dk: 'pct', dv: '10' },
+    { id: 'b', n: 'Permit', f: 50, rn: 1, ra: 'group', tx: true },
+    { id: 'c', n: 'Stove', d: 2, rn: 1, ra: 'group', dk: 'amt', dv: '5' },
+  ];
+  const L = ledger({ days: 10, rentDays: 10, taxRate: '6', crew, gear });
+  const [a, b, c] = L.items;
+  near(a.unit, 95.4, '10% off, then 6% tax'); near(a.total, 190.8, 'two rafts');
+  near(b.unit, 50, 'exempt');
+  near(c.unit, 15.9, '$5 off the $20, then tax');
+  near(L.subtotal, 270, 'subtotal'); near(L.discount, 25, 'discount'); near(L.tax, 11.7, 'tax'); near(L.total, 256.7, 'total');
+  L.items.forEach(balanced);
+  near(Object.values(L.by).reduce((x, p) => x + p.total, 0), 256.7, 'people add up');
+  const over = ledger({ days: 1, taxRate: 6, crew, gear: [{ id: 'a', n: 'x', f: 10, rn: 1, dk: 'amt', dv: 99 }] });
+  near(over.total, 0, 'a discount stops at the price'); assert.equal(over.items[0].issues.length, 0);
+  near(ledger({ days: 1, crew, gear: [{ id: 'a', n: 'x', f: 10, rn: 1, dk: 'pct', dv: 150, ra: 'group' }] }).total, 0, 'at most 100%');
+  // odd cents still reconcile, with and without tax
+  for (const taxRate of [0, 6, 8.25])
+    for (const f of [10.01, 10.25, 33.33, 0.5])
+      for (const dv of [0, 12.5, 33.3333]) {
+        const R = ledger({ days: 1, taxRate, crew, gear: [{ id: 'a', n: 'x', f, rn: 3, ra: 'manual', ru: [{ g: true }, { to: ['a'] }], dk: 'pct', dv }] });
+        const cents = (v) => Math.round(v * 100);
+        assert.equal(cents(R.subtotal) - cents(R.discount) + cents(R.tax), cents(R.total), 'receipt');
+        assert.equal(Object.values(R.by).reduce((x, p) => x + cents(p.total), 0) + cents(R.loose), cents(R.total), 'people + unassigned');
+        if (!taxRate) assert.equal(R.tax, 0);
+        if (!dv) assert.equal(R.discount, 0);
+      }
+}
+console.log('tax and discount tests passed');

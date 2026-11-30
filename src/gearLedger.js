@@ -14,6 +14,14 @@ export const priceOf = (g, days) => {
   if (!isBlank(g.d)) c.push(num(g.d) * days);
   return c.length ? Math.min(...c) : 0;
 };
+// one unit's cost: the price, less any discount (dk 'pct' or 'amt', dv how much), plus the trip's tax rate unless exempt (tx)
+export const costOf = (g, days, rate) => {
+  const list = priceOf(g, days);
+  const v = Math.max(0, num(g.dv));
+  const off = g.dk === 'pct' ? (list * Math.min(100, v)) / 100 : g.dk === 'amt' ? Math.min(list, v) : 0;
+  const tax = g.tx ? 0 : ((list - off) * Math.max(0, num(rate))) / 100;
+  return { list, off, tax, unit: list - off + tax };
+};
 export const priceMode = (g, days) => {
   if (g.pm === 'flat' || g.pm === 'day') return g.pm;
   return !isBlank(g.d) && (isBlank(g.f) || num(g.d) * days < num(g.f)) ? 'day' : 'flat';
@@ -124,7 +132,7 @@ export function ledger(t) {
   const allNights = crew.reduce((a, c) => a + nights(c), 0);
   const items = (t.gear || []).map((g) => {
     const it = norm(g);
-    const unit = priceOf(g, RD);
+    const { list, off, tax, unit } = costOf(g, RD, t.taxRate);
     let bring = 0,
       have = 0,
       lend = 0;
@@ -239,7 +247,7 @@ export function ledger(t) {
           : `${f2(rAssigned)} is assigned, but Renting is ${f2(rent)}. Lower the assigned numbers or raise Renting.`
       );
     }
-    return { id: g.id, raw: g, ...it, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
+    return { id: g.id, raw: g, ...it, list, off, tax, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
   });
   const by = {};
   crew.forEach((c) => (by[c.id] = { even: 0, nights: 0, users: 0, personal: 0, total: 0, nightsCount: nights(c) }));
@@ -256,11 +264,19 @@ export function ledger(t) {
       by[c.id].total += v;
     });
   });
+  // the receipt in whole cents: subtotal - discount + tax = total
+  const toCents = (v) => Math.round(v * 100 + 1e-6);
+  const sum = (k) => items.reduce((a, it) => a + it[k] * it.rent, 0);
+  const subC = toCents(sum('list'));
+  const totalC = toCents(total);
+  const taxC = sum('off') > 0 ? toCents(sum('tax')) : totalC - subC;
+  const discountC = subC + taxC - totalC;
   // whole cents per person, adding up to the assigned total, so balances settle exactly
   const people = Object.values(by);
   const exact = people.map((p) => p.total * 100);
   const cents = exact.map((v) => Math.floor(v + 1e-6));
-  const spare = Math.round(exact.reduce((a, v) => a + v, 0)) - cents.reduce((a, v) => a + v, 0);
+  const assignedC = Math.round(exact.reduce((a, v) => a + v, 0) + 1e-6);
+  const spare = assignedC - cents.reduce((a, v) => a + v, 0);
   exact
     .map((v, i) => [v - cents[i], i])
     .sort((a, b) => (Math.abs(b[0] - a[0]) > 1e-6 ? b[0] - a[0] : a[1] - b[1]))
@@ -270,5 +286,6 @@ export function ledger(t) {
     p.total = cents[i] / 100;
     p.personal = Math.min(p.total, Math.round(p.personal * 100) / 100);
   });
-  return { items, by, total, loose, allNights, days: RD, tripDays: D, nights: Object.fromEntries(crew.map((c) => [c.id, nights(c)])) };
+  const looseC = loose > 0.005 ? totalC - assignedC : 0;
+  return { items, by, subtotal: subC / 100, discount: discountC / 100, tax: taxC / 100, total: totalC / 100, loose: looseC / 100, allNights, days: RD, tripDays: D, nights: Object.fromEntries(crew.map((c) => [c.id, nights(c)])) };
 }

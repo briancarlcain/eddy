@@ -914,6 +914,7 @@ body.shot .onBehalf { top: calc(52px + 54px + 45px); }
 .cbRow { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; color: var(--ink-dim); }
 .cbRow span:last-child { color: var(--ink); text-align: right; flex: none; }
 .cbRow.warn span { color: #b3341a; }
+.cbSums { margin: 0 0 12px; }
 .cbSub { font-weight: 600; margin: 8px 0 2px; }
 .rg .statTap { background: none; font: inherit; color: inherit; cursor: pointer; display: block; width: 100%; }
 .rg .statTap:disabled { cursor: default; }

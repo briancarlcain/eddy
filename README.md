@@ -116,6 +116,8 @@ Things worth knowing:
 ## Data notes
 
 - Trips have a `river` field (river id); trips without one are Grand Canyon.
+- Gear costs: a trip's `taxRate` is a percent. An item's `dk` (`pct` or `amt`) and `dv` are its discount, `tx` marks it
+  tax exempt. Tax applies to the discounted price.
 - The seed trip is written to localStorage once, guarded by the key
   `eddy.v1.seed2`. If you change the seed trip's shape, bump that key.
 - Access points get ids `r0, r1, ...` by position in `access[]`; trips refer to
