@@ -2351,7 +2351,7 @@ function GroupRow({ it, s, crew, days, cats, open, onOpen }) {
               {it.total > 0 ? ` · ${usd(it.total)}` : ''}
             </div>
           )}
-          <RentEdit it={it} crew={crew} days={days} patch={(o) => s.patch('gear', it.id, o)} />
+          <RentEdit it={it} crew={crew} patch={(o) => s.patch('gear', it.id, o)} />
           {it.loose > 0.005 && <div className="muted">{usd(it.loose)} is not assigned to anyone yet.</div>}
           <ItemEdit it={it} s={s} days={days} cats={cats} patch={(o) => s.patch('gear', it.id, o)} />
         </div>
@@ -3028,7 +3028,7 @@ function ItemEdit({ it, s, days, cats, patch }) {
 }
 
 // rented quantity, how it is split, and who pays for each rented unit
-function RentEdit({ it, crew, days, patch }) {
+function RentEdit({ it, crew, patch }) {
   const [rentOpen, setRentOpen] = useState(true);
   const rn = Math.max(0, num(it.raw.rn));
   const manual = it.raw.ra === 'manual';
@@ -3093,8 +3093,6 @@ function RentEdit({ it, crew, days, patch }) {
             ))}
           </>
         )}
-        <span className="label mt-s">Rental price per item</span>
-        <PriceField v={it.raw} up={(k, x) => patch({ [k]: x })} days={days} />
       </div>
     )}
     </>
@@ -3258,7 +3256,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
                   {l}
                 </div>
               ))}
-              <RentEdit it={it} crew={crew} days={days} patch={patch} />
+              <RentEdit it={it} crew={crew} patch={patch} />
             </>
           )}
 
