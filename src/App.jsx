@@ -3075,14 +3075,6 @@ function RentEdit({ it, crew, days, patch }) {
         </button>
         {rentOpen && (
           <>
-            <span className="label">How it’s split</span>
-            <div className="chips">
-              {SPLITS.map(([k, l]) => (
-                <button key={k} className={'chip' + (it.picked === k ? ' on' : '')} aria-pressed={it.picked === k} onClick={() => patch({ s: it.picked === k ? '' : k })}>
-                  {l}
-                </button>
-              ))}
-            </div>
             {slots.map((r, k) => (
               <SwipeRow key={k} onRemove={() => removeSlot(k)}>
                 {slots.length > 1 && (
