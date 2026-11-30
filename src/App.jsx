@@ -4841,10 +4841,7 @@ function Ledger({ s }) {
 
   return (
     <>
-      <div className="numRow">
-        <Num label="Tax rate %" value={t.taxRate} onChange={(x) => s.set({ taxRate: x })} />
-      </div>
-      <span className="label mt">Ledger</span>
+      <span className="label">Ledger</span>
       <div className="tbl">
         <div className="tr2 th">
           <span className="tName">Name</span>
@@ -4957,6 +4954,9 @@ function Ledger({ s }) {
       </button>
       {pay.length > 0 && <div className="muted mt-s">{usdCents(potted)} paid so far</div>}
       {L.loose > 0.005 && <div className="muted">{usdCents(L.loose)} unclaimed</div>}
+      <div className="numRow mt">
+        <Num label="Tax rate %" value={t.taxRate} onChange={(x) => s.set({ taxRate: x })} />
+      </div>
     </>
   );
 }
