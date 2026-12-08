@@ -14,7 +14,18 @@ export const priceOf = (g, days) => {
   if (!isBlank(g.d)) c.push(num(g.d) * days);
   return c.length ? Math.min(...c) : 0;
 };
-// one unit's cost: the price, less any discount (dk 'pct' or 'amt', dv how much), plus the trip's tax rate unless exempt (tx)
+// A trip's tax rates: taxRates [{ id, name, pct }], taxDef the default's id; taxRate always holds the default's percent.
+export const taxRatesOf = (t) => (t.taxRates && t.taxRates.length ? t.taxRates : [{ id: 'base', name: '', pct: t.taxRate ?? '' }]);
+export const defaultTaxId = (t) => {
+  const list = taxRatesOf(t);
+  return (list.find((r) => r.id === t.taxDef) || list.find((r) => r.id === 'base') || list[0]).id;
+};
+// the percent an item is taxed at: its own pick (tr), else the default
+export const rateFor = (t, g) => {
+  const own = g.tr && g.tr !== defaultTaxId(t) && taxRatesOf(t).find((r) => r.id === g.tr);
+  return own ? own.pct : t.taxRate;
+};
+// one unit's cost: the price, less any discount (dk 'pct' or 'amt', dv how much), plus tax unless none applies (tx)
 export const costOf = (g, days, rate) => {
   const list = priceOf(g, days);
   const v = Math.max(0, num(g.dv));
@@ -132,7 +143,7 @@ export function ledger(t) {
   const allNights = crew.reduce((a, c) => a + nights(c), 0);
   const items = (t.gear || []).map((g) => {
     const it = norm(g);
-    const { list, off, tax, unit } = costOf(g, RD, t.taxRate);
+    const { list, off, tax, unit } = costOf(g, RD, rateFor(t, g));
     let bring = 0,
       have = 0,
       lend = 0;

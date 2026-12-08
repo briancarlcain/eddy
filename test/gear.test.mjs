@@ -304,3 +304,17 @@ console.log('gear tests passed');
       }
 }
 console.log('tax and discount tests passed');
+
+// several tax rates: an item uses its own pick, else the default
+{
+  const t = { days: 1, taxRate: '6', taxRates: [{ id: 'base', pct: '6' }, { id: 'g', pct: '10' }], taxDef: 'base', crew };
+  const unit = (g, o = {}) => ledger({ ...t, ...o, gear: [{ id: 'a', n: 'x', f: 100, rn: 1, ra: 'group', ...g }] }).total;
+  near(unit({}), 106, 'default');
+  near(unit({ tr: 'g' }), 110, 'own pick');
+  near(unit({ tr: 'gone' }), 106, 'a removed rate falls back to the default');
+  near(unit({ tr: 'g', tx: true }), 100, 'no tax rate applied');
+  near(unit({}, { taxDef: 'g', taxRate: '10' }), 110, 'new default');
+  near(unit({ tr: 'base' }, { taxDef: 'g', taxRate: '10' }), 106, 'old default still pickable');
+  near(unit({}, { taxRates: undefined, taxDef: undefined }), 106, 'one rate, as before');
+}
+console.log('tax rate tests passed');

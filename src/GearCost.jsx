@@ -180,7 +180,7 @@ function Item({ i, v, max, color, open, onOpen, L, crew, pid }) {
           <div className="cbRow"><span>Rented</span><span>{qty(i.rent)} {i.rent === 1 ? 'unit' : 'units'}</span></div>
           {price && <div className="cbRow"><span>Price each</span><span>{price}{i.list > 0 && price.includes('/day') ? ` = ${usd(i.list)}` : ''}</span></div>}
           {i.off > 0 && <div className="cbRow"><span>Discount each</span><span>−{usd(i.off)}</span></div>}
-          {i.list > 0 && (i.tax > 0 || i.raw.tx) && <div className="cbRow"><span>Tax each</span><span>{i.raw.tx ? 'Exempt' : usd(i.tax)}</span></div>}
+          {i.list > 0 && (i.tax > 0 || i.raw.tx) && <div className="cbRow"><span>Tax each</span><span>{i.raw.tx ? 'No tax rate applied' : usd(i.tax)}</span></div>}
           <div className="cbRow"><span>Group total</span><span>{usd(i.total)}</span></div>
           {pid ? (
             <>
