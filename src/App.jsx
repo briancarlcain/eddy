@@ -5497,7 +5497,6 @@ function RiverDetail({ s }) {
   const has = {
     Overview: Object.keys(RIVER.stats).length > 0,
     Permits: !!RIVER.permit,
-    Rapids: RIVER.rapids.length > 0,
     Camps: RIVER.camps.length > 0,
     Hikes: RIVER.hikes.length > 0,
     Geology: RIVER.geology.length > 0,
@@ -5514,7 +5513,7 @@ function RiverDetail({ s }) {
     document.documentElement.classList.add('mapLock');
     return () => document.documentElement.classList.remove('mapLock');
   }, [cur]);
-  const P = { Overview, Rapids, Camps, Hikes, Permits, Geology, Guide, Almanac, Rules }[cur];
+  const P = { Overview, Camps, Hikes, Permits, Geology, Guide, Almanac, Rules }[cur];
   const rec = s.riverRec(RIVER.id);
   return (
     <FavCtx.Provider value={sm.trip}>
@@ -6388,23 +6387,6 @@ function Search({ data, placeholder, render, kind }) {
     </>
   );
 }
-
-const Rapids = () => (
-  <Search
-    data={RIVER.rapids}
-    placeholder="Rapid"
-    render={(r, i) => (
-      <Acc
-        key={i}
-        title={`${r.mile.toFixed(1)}  ${r.name}`}
-        note={`${r.tier} · ${r.diff}`}
-        tag={r.diff >= 8 ? <Tag label="major" tint="#9c3326" /> : null}
-      >
-        <div className="line">{r.desc}</div>
-      </Acc>
-    )}
-  />
-);
 
 function Camps({ s }) {
   const t = s?.trip;
