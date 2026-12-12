@@ -76,6 +76,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Eddy uses the camera only when you add a photo of your gear to a trip.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Eddy uses your location only when you tap My location on the map, to drop a pin where you are and show its sun and shade. It stays on your device.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

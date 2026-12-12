@@ -26,6 +26,8 @@ import TopoMap, { OfflinePanel } from './TopoMap.jsx';
 import BasinMap, { hasBasin } from './BasinMap.jsx';
 import SunChart from './SunChart.jsx';
 import GearCost from './GearCost.jsx';
+import GearPhotos, { photosOf } from './GearPhotos.jsx';
+import * as gearPhotos from './photos.js';
 import { applyTheme, riverCardStyle } from './theme.js';
 import { campHorizon, campSun, riverLine, dropHorizon, drops, dropsGPX, hasGeo, hikeTrack, onGeoChange, parseGPX, position, removeDrop, setHikeTrack, trackStats, updateDrop } from './geo/index.js';
 import { sunDay } from './geo/sun.js';
@@ -343,7 +345,7 @@ function hash53(str) {
 const st0cloud = () => null;
 
 // one-line description of what changed between two copies of a trip (for the activity feed)
-const KIND_LABEL = { crew: 'crew', meals: 'meal', gear: 'gear', boats: 'craft', cars: 'vehicle', places: 'place', log: 'journal entry', pay: 'payment', travel: 'travel day' };
+const KIND_LABEL = { crew: 'crew', meals: 'meal', gear: 'gear', boats: 'craft', cars: 'vehicle', places: 'place', log: 'journal entry', pay: 'payment', travel: 'travel day', photos: 'gear photo' };
 function summarize(a, b) {
   if (!a || !b) return null;
   const out = [];
@@ -933,6 +935,16 @@ function useStore() {
     cloudSoon(next.id);
   };
 
+  const addPhoto = (tripId, photo) => {
+    const cur = stateRef.current.trips.find((t) => t.id === tripId);
+    if (!cur || ((stateRef.current.sync || {})[tripId] || {}).role === 'viewer') return;
+    const t0 = editTime(cur);
+    const next = stamp(cur, { ...cur, photos: [...(cur.photos || []), { id: uid(), ...photo }], at: t0 }, t0);
+    persist({ ...stateRef.current, trips: stateRef.current.trips.map((t) => (t.id === tripId ? next : t)) });
+    if ((stateRef.current.sync || {})[tripId]) syncSoon(tripId);
+    cloudSoon(tripId);
+  };
+
   const shareTrip = async (id) => {
     const t = stateRef.current.trips.find((x) => x.id === id);
     if (!t) throw new Error('no trip');
@@ -1060,6 +1072,7 @@ function useStore() {
     cloudNow: cloudSyncAll,
     signOut: async (removeLocal) => {
       await authApi.signOut();
+      await gearPhotos.forgetSaved();
       const st = stateRef.current;
       const gone = removeLocal ? new Set(Object.keys((st.cloud && st.cloud.trips) || {})) : new Set();
       const trips = st.trips.filter((t) => !gone.has(t.id));
@@ -1067,12 +1080,14 @@ function useStore() {
       persist({ ...st, trips, sync, cloud: null, active: gone.has(st.active) ? trips[0]?.id ?? null : st.active });
     },
     deleteAccount: async () => {
+      await gearPhotos.removeAll(sessionRef.current.user.id);
       await remote.deleteMe();
       await authApi.signOut();
       const st = stateRef.current;
       const sync = Object.fromEntries(Object.entries(st.sync || {}).filter(([, e]) => !e.owner)); // our shared copies were deleted with the account
       persist({ ...st, sync, cloud: null });
     },
+    addPhoto,
     shareTrip,
     joinTrip,
     stopSharing,
@@ -1157,6 +1172,7 @@ function useStore() {
       edit((t) => ({
         ...t,
         [key]: (t[key] || []).filter((x) => x.id !== id),
+        ...(key === 'gear' && t.photos ? { photos: t.photos.filter((p) => p.g !== id) } : {}),
         ...(key === 'crew' ? { gear: t.gear.map((g) => (g.by === id ? { ...g, by: '' } : g)) } : {}),
         ...(key === 'travel' ? { meals: (t.meals || []).filter((m) => m.travel !== id) } : {}),
       })),
@@ -2258,7 +2274,7 @@ function Gear({ s }) {
       </div>
       )}
       {shown.length === 0 && <div className="muted mt">Nothing matches.</div>}
-      {grp && shown.map((it) => <GroupRow key={it.id} it={it} s={s} crew={t.crew} days={L.days} cats={allCats} open={open === it.id} onOpen={() => setOpen(open === it.id ? null : it.id)} />)}
+      {grp && shown.map((it) => <GroupRow by={me} key={it.id} it={it} s={s} crew={t.crew} days={L.days} cats={allCats} open={open === it.id} onOpen={() => setOpen(open === it.id ? null : it.id)} />)}
       {!grp && shown.map((it) => (
         <GearRow key={it.id} it={it} s={s} crew={t.crew} days={L.days} cats={allCats} me={who} name={whoName} you={!as} open={open === it.id} onOpen={() => setOpen(open === it.id ? null : it.id)} />
       ))}
@@ -2290,8 +2306,9 @@ function gearFlows(it, crew) {
   return { bring, borrow, rent, nm };
 }
 
-function GroupRow({ it, s, crew, days, cats, open, onOpen }) {
+function GroupRow({ it, s, crew, days, cats, by, open, onOpen }) {
   const [warn, setWarn] = useState(false);
+  const nPhotos = photosOf(s.trip, it.id).length;
   const st = gearStatus(it);
   const tag = REQ[it.req];
   const f = gearFlows(it, crew);
@@ -2306,6 +2323,7 @@ function GroupRow({ it, s, crew, days, cats, open, onOpen }) {
           <span className="grName">{it.name}</span>
           <span className="muted">
             {st.text}
+            {nPhotos > 0 && ` · ${nPhotos} photo${nPhotos > 1 ? 's' : ''}`}
           </span>
         </span>
         {it.issues.length > 0 && (
@@ -2335,6 +2353,7 @@ function GroupRow({ it, s, crew, days, cats, open, onOpen }) {
       {open && (
         <div className="grBody">
           {it.raw.note ? <div className="gdesc">{it.raw.note}</div> : null}
+          <GearPhotos it={it} s={s} crew={crew} by={by} />
           <div className="gsum">
             <div className="gsumHead">Group total {qn(it.count)}</div>
             <div className="gcovBar">
@@ -3036,7 +3055,14 @@ function ItemEdit({ it, s, days, cats, patch }) {
       <summary>Edit item</summary>
       <GearFields v={v} up={(k, x) => patch({ [k]: x })} days={days} trip={s.trip} cats={cats} T={T} />
       <Field area label="Description" value={it.raw.note || ''} onChange={(ev) => patch({ note: ev.target.value })} placeholder="What it is, sizes, where to rent it…" />
-      <button className="btn ghost danger mt-s" onClick={() => window.confirm(`Remove ${it.name}?`) && s.drop('gear', it.id)}>
+      <button
+        className="btn ghost danger mt-s"
+        onClick={() => {
+          if (!window.confirm(`Remove ${it.name}?`)) return;
+          if (s.session) gearPhotos.remove(photosOf(s.trip, it.id).map((p) => p.p), s.session.user.id);
+          s.drop('gear', it.id);
+        }}
+      >
         Remove item
       </button>
     </details>
@@ -3117,6 +3143,7 @@ function RentEdit({ it, crew, patch }) {
 
 function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
   const mine = it.share[me] || 0;
+  const nPhotos = photosOf(s.trip, it.id).length;
   const tag = REQ[it.req];
   const st = gearStatus(it);
   const patch = (o) => s.patch('gear', it.id, o);
@@ -3202,6 +3229,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
           <span className="grName">{it.name}</span>
           <span className="muted">
             {st.text}
+            {nPhotos > 0 && ` · ${nPhotos} photo${nPhotos > 1 ? 's' : ''}`}
           </span>
         </span>
         {it.issues.length > 0 && (
@@ -3232,6 +3260,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
       {open && (
         <div className="grBody">
           {it.raw.note ? <div className="gdesc">{it.raw.note}</div> : null}
+          <GearPhotos it={it} s={s} crew={crew} by={me} />
           {crew.length === 0 ? (
             <div className="muted">Add crew on the Crew tab first.</div>
           ) : !me ? (
