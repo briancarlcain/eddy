@@ -14,7 +14,7 @@ Never ship the web build inside the app: `build.mjs` swaps the seed files for th
 
 - iOS project in `ios/` (bundle ID `com.briancarlcain.eddy`, iPhone only, portrait, iOS 15+)
 - App icon (1024 px) and splash from `resources/icon-1024.png` (replace `resources/icon-1024.png` with final artwork any time, then run `node resources/make-assets.mjs`)
-- `ITSAppUsesNonExemptEncryption = false`, privacy manifest (`PrivacyInfo.xcprivacy`: no tracking, no data collected)
+- `ITSAppUsesNonExemptEncryption = false`, privacy manifest (`PrivacyInfo.xcprivacy`: no tracking, photos collected for app functionality)
 - Data survives iOS storage clean-up (mirrored to native Preferences)
 - Native touches: haptics, share sheet (trip summary, backup file), opt-in trip reminders (local notifications), status bar and keyboard handling
 - Profile → Data and About: backup / restore, reminders, erase-all-data, version, safety and sources, privacy policy, support
@@ -75,7 +75,7 @@ If you do have a Mac, `npm run ios:sync && npm run ios:open` opens the project i
 **What's New (1.0):** First release.
 
 ### App privacy questionnaire
-**Data Collected:** *Contact Info → Email Address* (account sign-in), *Contact Info → Name* (the display name a person enters when joining a shared trip) and *User Content → Other User Content* (trips backed up to an account or shared; feedback messages, with an optional contact email). Also *Identifiers → Device ID* (a random per-install value attached to feedback for rate limiting). Account and shared-trip data: **linked to the user**, purpose *App Functionality*, **not used for tracking**. Everything else: not collected. Tracking: No. No analytics, no advertising identifiers.
+**Data Collected:** *Contact Info → Email Address* (account sign-in), *Contact Info → Name* (the display name a person enters when joining a shared trip) and *User Content → Photos or Videos* (gear photos) and *User Content → Other User Content* (trips backed up to an account or shared; feedback messages, with an optional contact email). Also *Identifiers → Device ID* (a random per-install value attached to feedback for rate limiting). Account and shared-trip data: **linked to the user**, purpose *App Functionality*, **not used for tracking**. Everything else: not collected. Tracking: No. No analytics, no advertising identifiers.
 
 ### Age rating
 Answer "None" to every content question → 4+. (Medical reference: choose *Infrequent/Mild Medical/Treatment Information* if asked.)
@@ -100,9 +100,10 @@ iPhone 6.9" (1320 × 2868) — 3 to 10 images. Already generated in `store/scree
 Bump `version` in `package.json` and `MARKETING_VERSION` in the Xcode project for a new store version; the workflow sets the build number automatically. Run the workflow again; add the build to a new version in App Store Connect and resubmit.
 
 ## User-generated content (guideline 1.2)
-Shared trips let members see each other's display names and free-text trip notes. Where the app stands:
+Shared trips let members see each other's display names, free-text trip notes and gear photos. Where the app stands:
 - **Private by design:** no public feed, search or discovery. A shared trip is reachable only through an invite link or code.
 - **Reporting:** *Report a problem* on the People screen and *Profile → About → Support & feedback* open the support page.
+- **Photos:** the person who added a photo, or the trip owner, can remove it.
 - **Blocking:** the trip owner can remove any member and reset the invite link, which locks them out.
 - **Terms:** the "Acceptable use" section of the privacy policy states what is not allowed and that offending content is removed.
 - **Age rating:** answer the questionnaire's user-generated-content question honestly (yes, limited to invite-only groups).

@@ -9,6 +9,7 @@ const KEY = API_KEY;
 // signed-in requests carry the user's access token; set by auth.js
 let tokenFn = async () => null;
 export const setTokenSource = (fn) => (tokenFn = fn);
+export const token = () => tokenFn();
 
 export const SYNC_ORIGIN = 'https://nhplgoetehrydaeoyrgz.supabase.co';
 
