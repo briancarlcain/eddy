@@ -28,6 +28,7 @@ import SunChart from './SunChart.jsx';
 import GearCost from './GearCost.jsx';
 import GearPhotos, { photosOf } from './GearPhotos.jsx';
 import * as gearPhotos from './photos.js';
+import { GearNote, GearNoteList, notesOf, RENTAL } from './GearNotes.jsx';
 import { applyTheme, riverCardStyle } from './theme.js';
 import { campHorizon, campSun, riverLine, dropHorizon, drops, dropsGPX, hasGeo, hikeTrack, onGeoChange, parseGPX, position, removeDrop, setHikeTrack, trackStats, updateDrop } from './geo/index.js';
 import { sunDay } from './geo/sun.js';
@@ -345,7 +346,7 @@ function hash53(str) {
 const st0cloud = () => null;
 
 // one-line description of what changed between two copies of a trip (for the activity feed)
-const KIND_LABEL = { crew: 'crew', meals: 'meal', gear: 'gear', boats: 'craft', cars: 'vehicle', places: 'place', log: 'journal entry', pay: 'payment', travel: 'travel day', photos: 'gear photo' };
+const KIND_LABEL = { crew: 'crew', meals: 'meal', gear: 'gear', boats: 'craft', cars: 'vehicle', places: 'place', log: 'journal entry', pay: 'payment', travel: 'travel day', photos: 'gear photo', gnotes: 'gear note' };
 function summarize(a, b) {
   if (!a || !b) return null;
   const out = [];
@@ -1173,9 +1174,16 @@ function useStore() {
         ...t,
         [key]: (t[key] || []).filter((x) => x.id !== id),
         ...(key === 'gear' && t.photos ? { photos: t.photos.filter((p) => p.g !== id) } : {}),
+        ...(key === 'gear' && t.gnotes ? { gnotes: t.gnotes.filter((n) => n.g !== id) } : {}),
         ...(key === 'crew' ? { gear: t.gear.map((g) => (g.by === id ? { ...g, by: '' } : g)) } : {}),
         ...(key === 'travel' ? { meals: (t.meals || []).filter((m) => m.travel !== id) } : {}),
       })),
+    gearNote: (g, by, text) =>
+      edit((t) => {
+        const id = `${g}~${by}`;
+        const list = t.gnotes || [];
+        return { ...t, gnotes: list.some((n) => n.id === id) ? list.map((n) => (n.id === id ? { ...n, text } : n)) : [...list, { id, g, by, text }] };
+      }),
     plan: (i, p) => edit((t) => ({ ...t, plans: { ...t.plans, [i]: { ...t.plans[i], ...p } } })),
   };
 }
@@ -2309,6 +2317,7 @@ function gearFlows(it, crew) {
 function GroupRow({ it, s, crew, days, cats, by, open, onOpen }) {
   const [warn, setWarn] = useState(false);
   const nPhotos = photosOf(s.trip, it.id).length;
+  const nNotes = notesOf(s.trip, it.id).length;
   const st = gearStatus(it);
   const tag = REQ[it.req];
   const f = gearFlows(it, crew);
@@ -2324,6 +2333,7 @@ function GroupRow({ it, s, crew, days, cats, by, open, onOpen }) {
           <span className="muted">
             {st.text}
             {nPhotos > 0 && ` · ${nPhotos} photo${nPhotos > 1 ? 's' : ''}`}
+            {nNotes > 0 && ` · ${nNotes} note${nNotes > 1 ? 's' : ''}`}
           </span>
         </span>
         {it.issues.length > 0 && (
@@ -2386,7 +2396,8 @@ function GroupRow({ it, s, crew, days, cats, by, open, onOpen }) {
               {it.total > 0 ? ` · ${usd(it.total)}` : ''}
             </div>
           )}
-          <RentEdit it={it} crew={crew} patch={(o) => s.patch('gear', it.id, o)} />
+          <RentEdit it={it} s={s} crew={crew} patch={(o) => s.patch('gear', it.id, o)} />
+          <GearNoteList it={it} s={s} crew={crew} skip={[RENTAL]} label="Crew" />
           {it.loose > 0.005 && <div className="muted">{usd(it.loose)} is not assigned to anyone yet.</div>}
           <ItemEdit it={it} s={s} days={days} cats={cats} patch={(o) => s.patch('gear', it.id, o)} />
         </div>
@@ -3070,7 +3081,7 @@ function ItemEdit({ it, s, days, cats, patch }) {
 }
 
 // rented quantity, how it is split, and who pays for each rented unit
-function RentEdit({ it, crew, patch }) {
+function RentEdit({ it, s, crew, patch }) {
   const [rentOpen, setRentOpen] = useState(true);
   const rn = Math.max(0, num(it.raw.rn));
   const manual = it.raw.ra === 'manual';
@@ -3106,6 +3117,7 @@ function RentEdit({ it, crew, patch }) {
   return (
     <>
     <Step label="Group is renting" value={it.raw.rn} onChange={(x) => patch({ rn: x })} />
+    <GearNote it={it} s={s} by={RENTAL} show={rn > 0} />
     {rn > 0 && (
       <div className="assign">
         <button type="button" className="assignHead" aria-expanded={rentOpen} onClick={() => setRentOpen(!rentOpen)}>
@@ -3144,6 +3156,7 @@ function RentEdit({ it, crew, patch }) {
 function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
   const mine = it.share[me] || 0;
   const nPhotos = photosOf(s.trip, it.id).length;
+  const nNotes = notesOf(s.trip, it.id).length;
   const tag = REQ[it.req];
   const st = gearStatus(it);
   const patch = (o) => s.patch('gear', it.id, o);
@@ -3230,6 +3243,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
           <span className="muted">
             {st.text}
             {nPhotos > 0 && ` · ${nPhotos} photo${nPhotos > 1 ? 's' : ''}`}
+            {nNotes > 0 && ` · ${nNotes} note${nNotes > 1 ? 's' : ''}`}
           </span>
         </span>
         {it.issues.length > 0 && (
@@ -3268,6 +3282,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
           ) : (
             <>
               <Step label={you ? 'Quantity I can bring' : `Quantity ${first} can bring`} value={e.bring !== undefined ? e.bring : base.bring} onChange={setBring} />
+              <GearNote key={me} it={it} s={s} by={me} show={num(e.bring !== undefined ? e.bring : base.bring) > 0} />
               {units.length > 0 && (
                 <div className="assign">
                   <button type="button" className="assignHead" aria-expanded={useOpen} onClick={() => setUseOpen(!useOpen)}>
@@ -3301,9 +3316,11 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
                   {l}
                 </div>
               ))}
-              <RentEdit it={it} crew={crew} patch={patch} />
+              <RentEdit it={it} s={s} crew={crew} patch={patch} />
             </>
           )}
+
+          <GearNoteList it={it} s={s} crew={crew} skip={me && crew.length ? [me, RENTAL] : []} label={me && crew.length ? 'Others’' : 'Crew'} />
 
           {it.loose > 0.005 && <div className="muted">{usd(it.loose)} is not assigned to anyone yet.</div>}
 
