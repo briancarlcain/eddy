@@ -131,6 +131,24 @@ export function coverOf(it, id) {
   return { own: bringOf(it.e[id] || {}) > 0, borrowed: (it.named[id] || 0) > 0, rented: (it.rented[id] || 0) > 0 || (it.share[id] || 0) > 0.005 };
 }
 
+// the most people on the trip at once
+export function peakCrew(t) {
+  const D = Math.max(1, num(t.days) || 1);
+  const day = (s) => (okDate(s) && okDate(t.start) ? Math.round((new Date(s + 'T12:00:00Z') - new Date(t.start + 'T12:00:00Z')) / 864e5) : null);
+  const spans = (t.crew || []).map((c) => {
+    const n = num(c.days),
+      on = day(c.onDate),
+      off = day(c.offDate);
+    const a = on ?? (off !== null && n > 0 ? off - n : 0);
+    const b = off ?? (n > 0 ? a + n : D);
+    return [a, Math.max(b, a + 1)];
+  });
+  return Math.max(0, ...spans.map(([s]) => spans.filter(([a, b]) => a <= s && s < b).length));
+}
+
+// how many of an item the group needs: nd 'person' (one each) or 'set' (nq of them); undefined when not set
+export const needOf = (g, peak) => (g.nd === 'person' ? peak : g.nd === 'set' && String(g.nq ?? '').trim() !== '' ? Math.max(0, num(g.nq)) : undefined);
+
 export function ledger(t) {
   const D = Math.max(1, num(t.days) || 1);
   // per-day rentals count the put-in and take-out days (trip days + 1) unless the trip sets its own rental days
@@ -141,6 +159,7 @@ export function ledger(t) {
   const span = (c) => (okDate(c.onDate) && okDate(c.offDate) ? Math.round((new Date(c.offDate + 'T12:00:00Z') - new Date(c.onDate + 'T12:00:00Z')) / 864e5) : 0);
   const nights = (c) => (num(c.days) > 0 ? num(c.days) : span(c) > 0 ? span(c) : D);
   const allNights = crew.reduce((a, c) => a + nights(c), 0);
+  const peak = peakCrew(t);
   const items = (t.gear || []).map((g) => {
     const it = norm(g);
     const { list, off, tax, unit } = costOf(g, RD, rateFor(t, g));
@@ -258,7 +277,7 @@ export function ledger(t) {
           : `${f2(rAssigned)} is assigned, but Renting is ${f2(rent)}. Lower the assigned numbers or raise Renting.`
       );
     }
-    return { id: g.id, raw: g, ...it, list, off, tax, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
+    return { id: g.id, raw: g, ...it, need: needOf(g, peak), list, off, tax, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
   });
   const by = {};
   crew.forEach((c) => (by[c.id] = { even: 0, nights: 0, users: 0, personal: 0, total: 0, nightsCount: nights(c) }));

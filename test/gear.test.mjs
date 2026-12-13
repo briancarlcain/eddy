@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { bringForm, coverOf, gearKind, ledger, lendAlloc, unitList, unitsOf } from '../src/gearLedger.js';
+import { bringForm, coverOf, gearKind, ledger, lendAlloc, peakCrew, unitList, unitsOf } from '../src/gearLedger.js';
 import { convertRentals, legacyLedger } from '../src/gearLegacy.js';
 import { applySheetQty } from '../src/gearQty.js';
 import { convertSplits } from '../src/gearSplit.js';
@@ -318,3 +318,17 @@ console.log('tax and discount tests passed');
   near(unit({}, { taxRates: undefined, taxDef: undefined }), 106, 'one rate, as before');
 }
 console.log('tax rate tests passed');
+
+// group needs: one per person counts the most people on the trip at once, or a set quantity
+{
+  const t = { start: '2026-12-28', days: 19, crew: [
+    { id: 'a', days: 6, offDate: '2027-01-03' },
+    { id: 'b', onDate: '2027-01-03', days: 13 },
+    { id: 'c', days: 19 },
+  ], gear: [{ id: 'p', nd: 'person' }, { id: 's', nd: 'set', nq: '3' }, { id: 'n' }, { id: 'e', nd: 'set', nq: '' }] };
+  assert.equal(peakCrew(t), 2, 'a swap is not an extra person');
+  assert.deepEqual(ledger(t).items.map((i) => i.need), [2, 3, undefined, undefined]);
+  assert.equal(peakCrew({ days: 5, crew }), 3, 'no dates: everyone');
+  assert.equal(peakCrew({ days: 5, crew: [] }), 0);
+}
+console.log('group needs tests passed');
