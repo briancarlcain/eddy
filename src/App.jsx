@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createRoot } from 'react-dom/client';
 import { BUILTIN_RIVERS, DEFAULT_RIVER, normalizeRiver } from './rivers.js';
 import GENERAL from '../data/general.json';
-import { bringForm, costOf, coverOf, defaultTaxId, ledger, num, priceMode, rateFor, taxRatesOf, unitList } from './gearLedger.js';
+import { bringForm, costOf, coverOf, defaultTaxId, ledger, num, peakCrew, priceMode, rateFor, taxRatesOf, unitList } from './gearLedger.js';
 import { usdCents } from './gearCost.js';
 import { packInfo, flipParts, inOrder, moveShown, withSaved } from './gearPack.js';
 import { linkMembers } from './crewLink.js';
@@ -2023,6 +2023,19 @@ function GearFields({ v, up, days, trip, cats, T }) {
           </option>
         ))}
       </Sel>
+      <span className="label">Group needs</span>
+      <div className="chips">
+        {[['', 'Not set'], ['person', `One per person · ${peakCrew(trip)}`], ['set', 'Set quantity']].map(([k, l]) => (
+          <button type="button" key={k} className={'chip' + ((v.nd || '') === k ? ' on' : '')} aria-pressed={(v.nd || '') === k} onClick={() => up('nd', k)}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {v.nd === 'set' ? (
+        <div className="numRow">
+          <Num label="Quantity needed" value={v.nq} onChange={(x) => up('nq', x)} />
+        </div>
+      ) : null}
       <span className="label">How it’s split {T.btn('split')}</span>
       {T.box('split')}
       <div className="chips">
@@ -2365,7 +2378,7 @@ function GroupRow({ it, s, crew, days, cats, by, open, onOpen }) {
           {it.raw.note ? <div className="gdesc">{it.raw.note}</div> : null}
           <GearPhotos it={it} s={s} crew={crew} by={by} />
           <div className="gsum">
-            <div className="gsumHead">Group total {qn(it.count)}</div>
+            <div className="gsumHead">{totalText(it)}</div>
             <div className="gcovBar">
               {parts.map(([n, k], i) => n > 0.005 && <span key={i} style={{ flex: n, background: COVER.find((c) => c[0] === k)[2] }} />)}
             </div>
@@ -3047,20 +3060,21 @@ const Step = ({ label, hint, value, onChange, max }) => {
 };
 
 // one line that says where the items come from
+const totalText = (it) => `Group total ${+it.count.toFixed(2)}${it.need === undefined ? '' : ` of ${+it.need.toFixed(2)} needed`}`;
 function gearStatus(it) {
-  if (it.count <= 0.005) return { text: 'Group total 0', k: 'none' };
+  if (it.count <= 0.005) return { text: totalText(it), k: 'none' };
   const cost = it.rent > 0.005 && it.total > 0 ? ' · ' + usd(it.total) + ' to rent' : '';
   const v = it.raw;
   const off = num(v.dv) > 0 && v.dk ? (v.dk === 'pct' ? `${num(v.dv)}% off` : `${usdCents(num(v.dv))} off`) : '';
   const marks = it.rent > 0.005 ? [off, v.tx && 'no tax rate applied'].filter(Boolean).map((x) => ' · ' + x).join('') : '';
-  return { text: `Group total ${+it.count.toFixed(2)}${cost}${marks}`, k: it.rent > 0.005 ? 'rent' : 'own' };
+  return { text: `${totalText(it)}${cost}${marks}`, k: it.rent > 0.005 ? 'rent' : 'own' };
 }
 
 
 // edit an item's name, category, price and description, or remove it
 function ItemEdit({ it, s, days, cats, patch }) {
   const T = useTip();
-  const v = { n: it.name, c: it.cat, s: it.split, r: it.req, f: it.raw.f, d: it.raw.d, pm: it.raw.pm, dk: it.raw.dk, dv: it.raw.dv, tx: it.raw.tx, tr: it.raw.tr };
+  const v = { n: it.name, c: it.cat, s: it.split, r: it.req, f: it.raw.f, d: it.raw.d, pm: it.raw.pm, dk: it.raw.dk, dv: it.raw.dv, tx: it.raw.tx, tr: it.raw.tr, nd: it.raw.nd, nq: it.raw.nq };
   return (
     <details className="gdet">
       <summary>Edit item</summary>
@@ -3328,7 +3342,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
             <details className="gdet">
               <summary>Everyone’s numbers</summary>
               <div className="gsum">
-                <div className="gsumHead">Group total {+it.count.toFixed(2)}</div>
+                <div className="gsumHead">{totalText(it)}</div>
                 <div className="gcovBar">
                   {parts.map(([n, k], i) => n > 0.005 && <span key={i} style={{ flex: n, background: COVER.find((c) => c[0] === k)[2] }} />)}
                 </div>
@@ -3379,7 +3393,7 @@ function AddGear({ s, days, cats, onDone }) {
         className="btn"
         disabled={!f.n.trim() || !f.c}
         onClick={() => {
-          s.push('gear', { n: f.n.trim(), c: f.c, s: f.s, r: f.r, pm: f.pm, f: f.f, d: f.d, ...(f.dk ? { dk: f.dk, dv: f.dv } : {}), ...(f.tx ? { tx: true } : {}), ...(f.tr ? { tr: f.tr } : {}), ...(f.note && f.note.trim() ? { note: f.note.trim() } : {}), e: {} });
+          s.push('gear', { n: f.n.trim(), c: f.c, s: f.s, r: f.r, pm: f.pm, f: f.f, d: f.d, ...(f.dk ? { dk: f.dk, dv: f.dv } : {}), ...(f.tx ? { tx: true } : {}), ...(f.tr ? { tr: f.tr } : {}), ...(f.nd ? { nd: f.nd, ...(f.nd === 'set' ? { nq: f.nq } : {}) } : {}), ...(f.note && f.note.trim() ? { note: f.note.trim() } : {}), e: {} });
           setF({ n: '', c: f.c, s: f.s, pm: 'flat', f: '', d: '', r: '', note: '' });
           onDone();
         }}
