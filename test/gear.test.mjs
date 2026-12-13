@@ -331,4 +331,11 @@ console.log('tax rate tests passed');
   assert.equal(peakCrew({ days: 5, crew }), 3, 'no dates: everyone');
   assert.equal(peakCrew({ days: 5, crew: [] }), 0);
 }
+{
+  const short = (g) => ledger({ days: 1, crew, gear: [{ id: 'a', nd: 'person', ...g }] }).items[0].issues.length;
+  assert.equal(short({}), 1, 'short');
+  assert.equal(short({ e: { s: { bring: '2' } }, rn: 1 }), 0, 'brought plus rented covers it');
+  assert.equal(short({ e: { s: { bring: '4' } } }), 0, 'extra is fine');
+  assert.equal(short({ nd: '' }), 0, 'not set');
+}
 console.log('group needs tests passed');

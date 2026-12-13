@@ -277,7 +277,9 @@ export function ledger(t) {
           : `${f2(rAssigned)} is assigned, but Renting is ${f2(rent)}. Lower the assigned numbers or raise Renting.`
       );
     }
-    return { id: g.id, raw: g, ...it, need: needOf(g, peak), list, off, tax, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
+    const need = needOf(g, peak);
+    if (need - count > 0.005) issues.push(`Short ${f2(need - count)}: the group needs ${f2(need)}, with ${f2(count)} brought or rented.`);
+    return { id: g.id, raw: g, ...it, need, list, off, tax, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
   });
   const by = {};
   crew.forEach((c) => (by[c.id] = { even: 0, nights: 0, users: 0, personal: 0, total: 0, nightsCount: nights(c) }));
