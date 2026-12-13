@@ -2218,6 +2218,105 @@ html.mapLock body { position: fixed; inset: 0; width: 100%; }
 .gnote textarea { display: block; width: 100%; box-sizing: border-box; font-size: 16px; }
 .gnoteText { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; margin: 2px 0 4px; }
 
+/* =========================================================
+   Compact density: tighter spacing so more fits on screen.
+   Spacing and sizing only; nothing moves or changes behaviour.
+   ========================================================= */
+.rg .pad { padding-top: 10px; padding-bottom: 20px; }
+.rg .mt { margin-top: 10px; }
+.rg .mb { margin-bottom: 12px; }
+.rg .row.mt, .rg .row.mb { margin-bottom: 0; }
+.rg h1 { font-size: 24px; margin-bottom: 10px; }
+.rg .serif { font-size: 17px; }
+.rg .line { line-height: 1.45; }
+.rg .label { margin-bottom: 5px; }
+.rg .sectionLabel { margin: 14px 2px 6px; }
+.rg .foldHead .sectionLabel { margin: 14px 2px 6px; }
+.rg .muted { line-height: 1.4; }
+
+/* cards */
+.rg .card { padding: 11px 12px; }
+.rg .card + .card { margin-top: 8px; }
+.rg .formCard { padding: 11px 12px 2px; }
+.rg .formCard.mb { margin-bottom: 12px; }
+.rg .formCard > .label:first-child { margin-bottom: 8px; }
+.rg .formCard > .btn { margin-bottom: 10px; }
+.rg .formCard .row:last-child { margin-bottom: 10px; }
+.rg .card .meta { gap: 2px; margin-top: 4px; font-size: 13.5px; }
+.rg .card .row.mt { margin-top: 10px; }
+.rg .tripActs { margin-top: 8px; padding-top: 8px; }
+.rg .notice { padding: 9px 12px; }
+.rg .noticeHead { margin-bottom: 4px; }
+.rg .notice ul { line-height: 1.4; }
+.rg .homeMenu { gap: 6px; }
+.rg .homeCard { min-height: 50px; }
+.rg .empty { padding: 22px 20px; gap: 6px; }
+
+/* accordions */
+.rg .acc { margin-bottom: 6px; }
+.rg .accHead { min-height: 46px; padding: 7px 12px; gap: 10px; }
+.rg .accNote { margin-top: 2px; line-height: 1.35; }
+.rg .accBody { padding: 9px 12px 10px; }
+.rg .gsummary .acc { margin-bottom: 6px; }
+
+/* stats and overview tiles */
+.rg .stats { margin-bottom: 10px; }
+.rg .stat { padding: 8px 6px; }
+.rg .statNum { font-size: 22px; }
+.rg .statKey { margin-top: 2px; }
+.rg .statBtn { min-height: 44px; }
+.rg .ovTile { padding: 8px 12px; }
+.rg .ovVal { font-size: 16.5px; margin-top: 1px; }
+.rg .ovSub { margin-top: 1px; }
+.rg .ovFlow { padding: 10px 12px; }
+.rg .ovRange { font-size: 21px; }
+.rg .ovTrack { margin: 8px 0 6px; }
+.rg .ovNote { margin-top: 6px; line-height: 1.4; }
+
+/* forms and buttons */
+.rg .field { margin-bottom: 10px; }
+.rg .row { gap: 8px; margin-bottom: 8px; }
+.rg input:not([type=checkbox]):not([type=radio]):not([type=range]), .rg select, .rg .sel { min-height: 40px; }
+.rg textarea { min-height: 76px; padding: 8px 12px; }
+.rg .btn { min-height: 40px; }
+.rg .listRow .btn, .rg .gearRow .btn, .rg .card .row.mt .btn { min-height: 34px; }
+.rg .chips { gap: 6px; margin: 6px 0; }
+.rg .chip { min-height: 32px; padding: 0 12px; }
+.rg label.check, .rg .row > label.check { min-height: 36px; }
+.checkRow { min-height: 38px; }
+.rg .gtools { margin-top: 6px; }
+.rg .gtool { min-height: 34px; }
+.rg .when { margin-bottom: 8px; }
+
+/* lists and rows */
+.rg .listRow, .rg .pick { min-height: 40px; padding-top: 7px; padding-bottom: 7px; }
+.rg .gearRow { min-height: 44px; padding: 6px 0; }
+.rg .shop { padding: 7px 0; }
+.rg .pair { padding: 8px 0; }
+.rg .entry { padding: 9px 0; }
+.rg .grHead { min-height: 44px; padding: 6px 0; }
+.rg .step { padding: 6px 0; }
+.rg .step .stepBtn { width: 36px; height: 36px; }
+.rg .gpackRow { padding: 6px 0; }
+.rg .gpackHead { margin: 8px 0 2px; }
+.rg .gsum { margin: 10px 0 4px; }
+.rg .gdet { margin-top: 6px; padding-top: 4px; }
+.rg .permitItem { padding: 8px 0; }
+.rg .permitD { line-height: 1.4; }
+.rg .permitHead .permitStatus { margin: 2px 0 8px; }
+.rg .permitContact { margin: 8px 0 6px; }
+.rg .orderRow { min-height: 40px; }
+.rg .sortOpt { min-height: 38px; }
+.rg .mealBlock { padding-bottom: 10px; margin-bottom: 10px; }
+.rg .tr, .rg .tr2 { padding-top: 8px; padding-bottom: 8px; }
+.rg .tbl .th { padding-top: 7px; padding-bottom: 7px; }
+.rg .unitRow { margin: 4px 0 6px; padding: 6px 10px; }
+.prItem { padding: 6px 0; }
+.prCat { margin-top: 10px; }
+.cbItemHead { padding: 7px 0; }
+.campSun { margin-top: 4px; line-height: 1.35; }
+.poi { padding-top: 7px; padding-bottom: 7px; }
+
 </style>
 </head>
 <body data-tab="itinerary">
