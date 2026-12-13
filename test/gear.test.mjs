@@ -338,4 +338,9 @@ console.log('tax rate tests passed');
   assert.equal(short({ e: { s: { bring: '4' } } }), 0, 'extra is fine');
   assert.equal(short({ nd: '' }), 0, 'not set');
 }
+{
+  const t = { start: '2026-12-28', days: 19, crew: [{ id: 'a', days: 6, offDate: '2027-01-03' }, { id: 'b', onDate: '2027-01-03', days: 13 }], gear: [{ id: 'p', nd: 'person' }, { id: 'a', nd: 'all' }] };
+  assert.deepEqual(ledger(t).items.map((i) => i.need), [1, 2], 'most at once, and everyone');
+  assert.deepEqual(ledger({ ...t, crew: [...t.crew, { id: 'c' }] }).items.map((i) => i.need), [2, 3], 'follows the crew');
+}
 console.log('group needs tests passed');

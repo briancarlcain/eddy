@@ -679,6 +679,12 @@ body.shot #fakeStatus { background: var(--bg); }
 .rg .step .stepCtl input { flex: none; max-width: 52px; width: 52px; text-align: center; font-family: var(--font); font-size: 17px; color: var(--ink); background: #fbf6e8; border: 1px solid var(--line); border-radius: 8px; padding: 8px 2px; }
 .rg .step .stepBtn { flex: none; padding: 0; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
 .rg .stepBtn:disabled { opacity: .35; }
+.rg .need { margin-bottom: 10px; }
+.rg .need .step { border: 0; padding: 0 0 4px; }
+.rg .need .step .stepBtn { width: 34px; height: 34px; }
+.rg .need .step .stepCtl input { padding: 5px 2px; }
+.rg .need .chips { margin: 0; }
+.rg .need .chip { min-height: 28px; padding: 0 10px; font-size: 12px; }
 .rg .gwarn { margin: 8px 0; font-size: 13.5px; color: #9c3326; }
 .rg .gsum { margin: 14px 0 6px; }
 .rg .gsumHead { font-weight: 650; margin-bottom: 6px; }

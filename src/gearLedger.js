@@ -146,8 +146,8 @@ export function peakCrew(t) {
   return Math.max(0, ...spans.map(([s]) => spans.filter(([a, b]) => a <= s && s < b).length));
 }
 
-// how many of an item the group needs: nd 'person' (one each) or 'set' (nq of them); undefined when not set
-export const needOf = (g, peak) => (g.nd === 'person' ? peak : g.nd === 'set' && String(g.nq ?? '').trim() !== '' ? Math.max(0, num(g.nq)) : undefined);
+// how many of an item the group needs: nd 'person' (most on the trip at once), 'all' (everyone on the crew) or 'set' (nq); undefined when not set
+export const needOf = (g, peak, all) => (g.nd === 'person' ? peak : g.nd === 'all' ? all : g.nd === 'set' && String(g.nq ?? '').trim() !== '' ? Math.max(0, num(g.nq)) : undefined);
 
 export function ledger(t) {
   const D = Math.max(1, num(t.days) || 1);
@@ -277,7 +277,7 @@ export function ledger(t) {
           : `${f2(rAssigned)} is assigned, but Renting is ${f2(rent)}. Lower the assigned numbers or raise Renting.`
       );
     }
-    const need = needOf(g, peak);
+    const need = needOf(g, peak, crew.length);
     if (need - count > 0.005) issues.push(`Short ${f2(need - count)}: the group needs ${f2(need)}, with ${f2(count)} brought or rented.`);
     return { id: g.id, raw: g, ...it, need, list, off, tax, unit, bring, bringBy: own, have, lend, borrowed, count, rent, total, share, single, lines, manual, loose: Math.max(0, total - assigned), units, named, excl, rented, rAssigned, issues };
   });
