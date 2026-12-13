@@ -2009,6 +2009,29 @@ function PriceField({ v, up, days, trip }) {
   );
 }
 
+// how many the group needs: a number of your own, or one that follows the crew
+function NeedField({ v, up, trip }) {
+  const pins = [['person', 'Max on trip', peakCrew(trip)], ['all', 'All participants', (trip.crew || []).length]];
+  const pin = pins.find((p) => p[0] === v.nd);
+  const value = pin ? String(pin[2]) : v.nd === 'set' ? v.nq ?? '' : '';
+  const set = (x) => {
+    up('nd', x === '' ? '' : 'set');
+    up('nq', x);
+  };
+  return (
+    <div className="need">
+      <Step label="Group needs" value={value} onChange={set} />
+      <div className="chips">
+        {pins.map(([k, l, n]) => (
+          <button type="button" key={k} className={'chip' + (v.nd === k ? ' on' : '')} aria-pressed={v.nd === k} onClick={() => (v.nd === k ? set(String(n)) : up('nd', k))}>
+            {l} · {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // the same fields for every item, whether it is being added or edited
 function GearFields({ v, up, days, trip, cats, T }) {
   const { list, unit } = costOf(v, days, rateFor(trip, v));
@@ -2023,19 +2046,7 @@ function GearFields({ v, up, days, trip, cats, T }) {
           </option>
         ))}
       </Sel>
-      <span className="label">Group needs</span>
-      <div className="chips">
-        {[['', 'Not set'], ['person', `One per person · ${peakCrew(trip)}`], ['set', 'Set quantity']].map(([k, l]) => (
-          <button type="button" key={k} className={'chip' + ((v.nd || '') === k ? ' on' : '')} aria-pressed={(v.nd || '') === k} onClick={() => up('nd', k)}>
-            {l}
-          </button>
-        ))}
-      </div>
-      {v.nd === 'set' ? (
-        <div className="numRow">
-          <Num label="Quantity needed" value={v.nq} onChange={(x) => up('nq', x)} />
-        </div>
-      ) : null}
+      <NeedField v={v} up={up} trip={trip} />
       <span className="label">How it’s split {T.btn('split')}</span>
       {T.box('split')}
       <div className="chips">
@@ -3384,7 +3395,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
 function AddGear({ s, days, cats, onDone }) {
   const [f, setF] = useState({ n: '', c: '', s: 'even', pm: 'flat', f: '', d: '', r: '' });
   const T = useTip();
-  const up = (k, v) => setF({ ...f, [k]: v });
+  const up = (k, v) => setF((x) => ({ ...x, [k]: v }));
   return (
     <div className="card mt mb">
       <GearFields v={f} up={up} days={days} trip={s.trip} cats={cats} T={T} />
