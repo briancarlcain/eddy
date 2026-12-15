@@ -5689,8 +5689,6 @@ const hTime = (t) => {
   const m = Math.round((t - h) * 60);
   return m === 60 ? h + 1 + ':00' : h + ':' + String(m).padStart(2, '0');
 };
-const sizeWord = (s) => (s == null ? '' : s <= 2 ? 'small' : s <= 5 ? 'mid-sized' : s <= 7 ? 'large' : 'very large');
-const qualWord = (q) => (q == null ? '' : q <= 3 ? 'basic' : q <= 6 ? 'good' : q <= 8 ? 'excellent' : 'premier');
 
 // mile 0 at the bottom, downstream up the page
 const y = (m) => TOPPAD + (MAXMILE - m) * PPM;
@@ -6254,6 +6252,22 @@ function FGrp({ name, kind, sets, toggle }) {
   );
 }
 
+// long text shows three lines, with See more
+function Clamp({ text }) {
+  const [open, setOpen] = React.useState(false);
+  const long = text.length > 150;
+  return (
+    <div>
+      <div className={long && !open ? 'clamp3' : ''}>{text}</div>
+      {long ? (
+        <span role="button" tabIndex={0} className="seeMore" onClick={() => setOpen(!open)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(!open))}>
+          {open ? 'See less' : 'See more'}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function DetailSheet({ sheet, onClose, trip, actions }) {
   if (!sheet) return <div className="sheet" />;
   const { kind, item: d } = sheet;
@@ -6282,11 +6296,9 @@ function DetailSheet({ sheet, onClose, trip, actions }) {
         <span>{d.tier}</span>
       </>
     );
-    desc = d.desc || '';
+    desc = d.desc ? <Clamp key={d.name} text={d.desc} /> : null;
   } else if (kind === 'camp') {
     name = d.name;
-    const sw = sizeWord(d.size);
-    const qw = qualWord(d.qual);
     meta = (
       <>
         <span>
@@ -6304,12 +6316,11 @@ function DetailSheet({ sheet, onClose, trip, actions }) {
         </span>
       </>
     );
-    desc = d.desc || (sw && qw ? `A ${sw}, ${qw} campsite.` : 'Camp size and quality not recorded for this site.');
-    if (/Hualapai Permit/i.test(d.name)) desc += ' Requires a Hualapai permit.';
+    desc = [d.desc, /Hualapai Permit/i.test(d.name) ? 'Requires a Hualapai permit.' : ''].filter(Boolean).join(' ');
     const cp = position(RIVER.id, 'camp', d), ch = campHorizon(RIVER.id, d);
     desc = (
       <>
-        <div>{desc}</div>
+        {desc ? <Clamp key={d.name} text={desc} /> : null}
         {cp && ch ? <SpotSun lat={cp.lat} lon={cp.lon} h={ch} iso={campDate(trip, d)} /> : <CampSunLine c={d} iso={campDate(trip, d)} />}
         {cp ? <div className="muted small mt">{cp.lat.toFixed(5)}, {cp.lon.toFixed(5)} · {cp.gps ? 'GPS position' : 'placed from the river mile'}</div> : null}
       </>
@@ -6383,7 +6394,7 @@ function DetailSheet({ sheet, onClose, trip, actions }) {
       </span>
       <div className="iname">{name}</div>
       <div className="imeta">{meta}</div>
-      <div className="idesc">{desc}</div>
+      {desc ? <div className="idesc">{desc}</div> : null}
       {kind === 'camp' || kind === 'hike' ? (
         <div className="favRow">
           <FavStar k={favKey(RIVER.id, kind, d)} name={name} />
