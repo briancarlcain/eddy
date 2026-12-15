@@ -3074,7 +3074,7 @@ const Step = ({ label, hint, value, onChange, max }) => {
 const totalText = (it) => `Group total ${+it.count.toFixed(2)}${it.need === undefined ? '' : ` of ${+it.need.toFixed(2)} needed`}`;
 function gearStatus(it) {
   if (it.count <= 0.005) return { text: totalText(it), k: 'none' };
-  const cost = it.rent > 0.005 && it.total > 0 ? ' · ' + usd(it.total) + ' to rent' : '';
+  const cost = it.rent > 0.005 && it.total > 0 ? (Math.abs(it.rent - 1) < 0.005 ? ` · ${usd(it.total)} to rent` : ` · ${usd(it.unit)} each · ${usd(it.total)} total`) : '';
   const v = it.raw;
   const off = num(v.dv) > 0 && v.dk ? (v.dk === 'pct' ? `${num(v.dv)}% off` : `${usdCents(num(v.dv))} off`) : '';
   const marks = it.rent > 0.005 ? [off, v.tx && 'no tax rate applied'].filter(Boolean).map((x) => ' · ' + x).join('') : '';
@@ -3287,7 +3287,10 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
           </span>
         )}
         {tag && !open ? <Tag label={tag[0]} tint={tag[1]} /> : null}
-        <span className="grAmt">{mine ? usd(mine) : ''}</span>
+        <span className="grAmt">
+          {mine ? usd(mine) : ''}
+          {mine ? <span className="grAmtKey">{you ? 'Your cost' : `${first}’s cost`}</span> : null}
+        </span>
       </button>
       {warn && it.issues.length > 0 && (
         <div className="gissues">
