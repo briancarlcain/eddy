@@ -69,6 +69,7 @@ human pass before the app is public. Tick these off as you go:
   the Big Drop 2 and 3 scouting lines, Hite Marina, the Kolb inscription, Little Niagara, and the four flow bands. River
   Brain's "16 ft/mi" gradient was not used: it looks like the whole 248 ft drop divided by the 15 miles of rapids. The
   app shows 2.6 ft/mi averaged over the run and 18 ft/mi for the steepest 5 miles (the Big Drops).
+- [ ] **Grand Canyon rapid descriptions** (`data/rivers/grand-canyon.json`): generic ones blanked; 9 kept and need a source: Badger (first significant rapid), Hance (start of Upper Granite Gorge), Sockdolager (name origin), Hermit (big standing waves), Crystal (1966 debris flow), Bedrock (rock island, stay right), Upset (1923 USGS flip), Lava Falls (fastest navigable claim), Separation (1869 Powell Expedition). Camp text "A very large, excellent campsite" removed everywhere.
 - [ ] **Grand Canyon camp GPS** (`data/geo/coords/grand-canyon.json`): USGS positions, not field-checked. 13 in the Lake Mead reach
   are approximate, 9 camps are on the opposite bank from their `bank` field, and Pearce Ferry (mile 280.5) is 4.4 km from
   the sheet's mile 280.

@@ -1925,7 +1925,7 @@
       "civ": false,
       "diff": 1,
       "tier": "Riffle",
-      "desc": "A gentle riffle — barely a ripple in the current."
+      "desc": ""
     },
     {
       "name": "Cathedral Wash Riffle",
@@ -1933,7 +1933,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Badger Creek Rapid",
@@ -1941,7 +1941,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "Typically the first substantial rapid of the trip, just downstream of Lees Ferry in Marble Canyon."
+      "desc": "First significant rapid of the trip."
     },
     {
       "name": "Soap Creek Rapid",
@@ -1949,7 +1949,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "An early big-water test in Marble Canyon, not far below Badger."
+      "desc": ""
     },
     {
       "name": "Brown's Riffle",
@@ -1957,7 +1957,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "13 Mile Riffle",
@@ -1965,7 +1965,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "13.2 Mile Riffle",
@@ -1973,7 +1973,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "13.4 Mile Riffle",
@@ -1981,7 +1981,7 @@
       "civ": false,
       "diff": 1,
       "tier": "Riffle",
-      "desc": "A gentle riffle — barely a ripple in the current."
+      "desc": ""
     },
     {
       "name": "Sheer Wall Rapid",
@@ -1989,7 +1989,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "House Rock Rapid",
@@ -1997,7 +1997,7 @@
       "civ": false,
       "diff": 7,
       "tier": "Big, technical rapid",
-      "desc": "A powerful rapid known for a strong hole that catches the unwary on the right."
+      "desc": ""
     },
     {
       "name": "Redneck Rapid",
@@ -2005,7 +2005,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "North Canyon Rapid",
@@ -2013,7 +2013,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Twentyone Mile Rapid",
@@ -2021,7 +2021,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Twentythree Mile Rapid",
@@ -2029,7 +2029,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Twentythree and One-Half Mile Rapid",
@@ -2037,7 +2037,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Twentyfour Mile (Georgie) Rapid",
@@ -2045,7 +2045,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Twentyfour and One-Half Mile Rapid",
@@ -2053,7 +2053,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Hansbrough-Richards Rapid",
@@ -2061,7 +2061,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Cave Springs Rapid",
@@ -2069,7 +2069,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Twentyseven Mile (Tiger Wash) Rapid",
@@ -2077,7 +2077,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Twentynine Mile Rapid",
@@ -2085,7 +2085,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Fence Fault Rapid",
@@ -2093,7 +2093,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Thirtysix Mile Rapid",
@@ -2101,7 +2101,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Redbud Rapid",
@@ -2109,7 +2109,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "President Harding Rapid",
@@ -2117,7 +2117,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Nankoweap Rapid",
@@ -2125,7 +2125,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Kwagunt Rapid",
@@ -2133,7 +2133,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Sixtymile Rapid",
@@ -2141,7 +2141,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Lava Canyon (Chuar) Rapid",
@@ -2149,7 +2149,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Tanner Rapid",
@@ -2157,7 +2157,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Basalt Rapid",
@@ -2165,7 +2165,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Unkar Creek Rapid",
@@ -2173,7 +2173,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "73.6 Mile Riffle",
@@ -2181,7 +2181,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Escalante Creek Rapid",
@@ -2189,7 +2189,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Nevills Rapid",
@@ -2197,7 +2197,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Hance Rapid",
@@ -2205,7 +2205,7 @@
       "civ": false,
       "diff": 8,
       "tier": "Severe rapid",
-      "desc": "One of the longest and steepest rapids in the canyon, marking the entrance to the Upper Granite Gorge."
+      "desc": "Marks the start of the Upper Granite Gorge."
     },
     {
       "name": "Sockdolager",
@@ -2213,7 +2213,7 @@
       "civ": false,
       "diff": 7,
       "tier": "Big, technical rapid",
-      "desc": "Named with 19th-century slang for a knockout blow — a big wave train deep in the Granite Gorge."
+      "desc": "Named by the 1869 Powell Expedition, after slang for a knockout blow."
     },
     {
       "name": "Grapevine Rapid",
@@ -2221,7 +2221,7 @@
       "civ": false,
       "diff": 7,
       "tier": "Big, technical rapid",
-      "desc": "A long, wave-filled rapid in the Inner Gorge, just below Sockdolager."
+      "desc": ""
     },
     {
       "name": "Eightythree Mile Rapid",
@@ -2229,7 +2229,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Zoraster Rapid",
@@ -2237,7 +2237,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Eightyfive Mile Rapid",
@@ -2245,7 +2245,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Bright Angel Rapid",
@@ -2253,7 +2253,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A modest rapid just below Phantom Ranch."
+      "desc": ""
     },
     {
       "name": "Horn Creek Rapid",
@@ -2261,7 +2261,7 @@
       "civ": false,
       "diff": 8,
       "tier": "Severe rapid",
-      "desc": "A steep, technical drop named for two horn-shaped rocks at its entrance."
+      "desc": ""
     },
     {
       "name": "Salt Creek Rapid",
@@ -2269,7 +2269,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Granite Rapid",
@@ -2277,7 +2277,7 @@
       "civ": false,
       "diff": 8,
       "tier": "Severe rapid",
-      "desc": "Big lateral waves that pile hard against the right wall."
+      "desc": ""
     },
     {
       "name": "Hermit Rapid",
@@ -2285,7 +2285,7 @@
       "civ": false,
       "diff": 8,
       "tier": "Severe rapid",
-      "desc": "Famous for a train of enormous, remarkably symmetrical standing waves."
+      "desc": "Famous for a train of big standing waves."
     },
     {
       "name": "Boucher Rapid",
@@ -2293,7 +2293,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Crystal Rapid",
@@ -2301,7 +2301,7 @@
       "civ": false,
       "diff": 8,
       "tier": "Severe rapid",
-      "desc": "Reshaped into one of the river's most dangerous rapids by a massive debris flow in 1966."
+      "desc": "Reshaped by a massive debris flow in 1966."
     },
     {
       "name": "Tuna Creek Rapid",
@@ -2309,7 +2309,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Lower Tuna (Willies Necktie) Rapid",
@@ -2317,7 +2317,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Nixon Rock",
@@ -2325,7 +2325,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Agate Rapid",
@@ -2333,7 +2333,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "One of the 'Gems' — a string of rapids named for precious stones."
+      "desc": ""
     },
     {
       "name": "Sapphire Rapid",
@@ -2341,7 +2341,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "One of the 'Gems' — a string of rapids named for precious stones."
+      "desc": ""
     },
     {
       "name": "Turquoise Rapid",
@@ -2349,7 +2349,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "One of the 'Gems' — a string of rapids named for precious stones."
+      "desc": ""
     },
     {
       "name": "Emerald (Hundred and Four Mile; Wannabe Ruby) Rapid",
@@ -2357,7 +2357,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "One of the 'Gems' — a string of rapids named for precious stones."
+      "desc": ""
     },
     {
       "name": "Ruby Rapid",
@@ -2365,7 +2365,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "One of the 'Gems' — a string of rapids named for precious stones."
+      "desc": ""
     },
     {
       "name": "105.6 Mile Riffle",
@@ -2373,7 +2373,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Serpentine Rapid",
@@ -2381,7 +2381,7 @@
       "civ": false,
       "diff": 7,
       "tier": "Big, technical rapid",
-      "desc": "The last of the 'Gem' rapids, with a winding, twisting run."
+      "desc": ""
     },
     {
       "name": "Bass Rapid",
@@ -2389,7 +2389,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Shinumo Rapid",
@@ -2397,7 +2397,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Hundred and Nine Mile Rapid",
@@ -2405,7 +2405,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Hundred and Ten Mile Rapid",
@@ -2413,7 +2413,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Hakatai Rapid",
@@ -2421,7 +2421,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Walthenberg Rapid",
@@ -2429,7 +2429,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Hundred and Thirteen Mile Rock",
@@ -2437,7 +2437,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Hundred and Nineteen Mile Rapid",
@@ -2445,7 +2445,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Blacktail Rapid",
@@ -2453,7 +2453,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Hundred and Twentytwo Mile Rapid",
@@ -2461,7 +2461,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Forster Rapid",
@@ -2469,7 +2469,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "124.1 Mile Rapid",
@@ -2477,7 +2477,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "125 Mile Rapid",
@@ -2485,7 +2485,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Fossil Rapid",
@@ -2493,7 +2493,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "126.4 Mile Rapid",
@@ -2501,7 +2501,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Hundred and Twentyseven Mile Rapid",
@@ -2509,7 +2509,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "128.4 Mile Rapid",
@@ -2517,7 +2517,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Specter Wannabe Rapid",
@@ -2525,7 +2525,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Specter Rapid",
@@ -2533,7 +2533,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Bedrock Rapid",
@@ -2541,7 +2541,7 @@
       "civ": false,
       "diff": 7,
       "tier": "Big, technical rapid",
-      "desc": "The current splits around a large rock island mid-river — staying right is critical."
+      "desc": "Current splits around a large rock island; staying right is critical."
     },
     {
       "name": "Deubendorff Rapid",
@@ -2549,7 +2549,7 @@
       "civ": false,
       "diff": 7,
       "tier": "Big, technical rapid",
-      "desc": "A long, rocky, technical rapid below Bedrock."
+      "desc": ""
     },
     {
       "name": "Tapeats Rapid",
@@ -2557,7 +2557,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Hundred and Thirtyfive Mile Rapid (Helicopter Eddy)",
@@ -2565,7 +2565,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Doris Rapid",
@@ -2573,7 +2573,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Hundred Thirtyeight and One-Half Mile Rapid",
@@ -2581,7 +2581,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Fishtail Rapid",
@@ -2589,7 +2589,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Hundred and Fortyone Mile Rapid",
@@ -2597,7 +2597,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Kanab Rapid",
@@ -2605,7 +2605,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Matkatamiba Rapid",
@@ -2613,7 +2613,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Upset Rapid",
@@ -2621,7 +2621,7 @@
       "civ": false,
       "diff": 8,
       "tier": "Severe rapid",
-      "desc": "Named after a boat flip during a 1923 USGS survey — a sharp, powerful drop."
+      "desc": "Named for a boat flip on the 1923 USGS survey."
     },
     {
       "name": "Sinyella Rapid",
@@ -2629,7 +2629,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Havasu Rapid",
@@ -2637,7 +2637,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Hundred and Sixtyfour Mile Rapid",
@@ -2645,7 +2645,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "National Rapid",
@@ -2653,7 +2653,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Fern Glen Rapid",
@@ -2661,7 +2661,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Gateway Rapid",
@@ -2669,7 +2669,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Lava Falls Rapid",
@@ -2677,7 +2677,7 @@
       "civ": false,
       "diff": 9,
       "tier": "Extreme rapid",
-      "desc": "Often called one of the fastest navigable rapids in North America — the canyon's most famous and feared drop, born of ancient lava flows."
+      "desc": "Often called one of the fastest navigable rapids in North America."
     },
     {
       "name": "Lower Lava Rapid",
@@ -2685,7 +2685,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Hundred and Eightyfive Mile Rapid",
@@ -2693,7 +2693,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Whitmore Rapid",
@@ -2701,7 +2701,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Cobble Bar",
@@ -2709,7 +2709,7 @@
       "civ": false,
       "diff": 1,
       "tier": "Riffle",
-      "desc": "A gentle riffle — barely a ripple in the current."
+      "desc": ""
     },
     {
       "name": "Two Hundred Five Mile (Kolb) Rapid",
@@ -2717,7 +2717,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "Two Hundred Nine Mile Rapid",
@@ -2725,7 +2725,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Little Bastard Rapid",
@@ -2733,7 +2733,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Three Springs Rapid",
@@ -2741,7 +2741,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "217 Mile Rapid",
@@ -2749,7 +2749,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Trail Canyon Riffle",
@@ -2757,7 +2757,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Granite Spring Rapid",
@@ -2765,7 +2765,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "224 Mile Rapid",
@@ -2773,7 +2773,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Diamond Creek Rapid",
@@ -2781,7 +2781,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "227.3 Mile Rapid",
@@ -2789,7 +2789,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "228.2 Mile Rapid",
@@ -2797,7 +2797,7 @@
       "civ": false,
       "diff": 3,
       "tier": "Moderate rapid",
-      "desc": "A moderate rapid with noticeable waves and a clear line."
+      "desc": ""
     },
     {
       "name": "Travertine Rapid",
@@ -2805,7 +2805,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "231 Mile Rapid",
@@ -2813,7 +2813,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "232 Mile Rapid (Killer Fang Falls)",
@@ -2821,7 +2821,7 @@
       "civ": false,
       "diff": 6,
       "tier": "Major rapid",
-      "desc": "A major rapid with powerful water and real consequences for a bad line."
+      "desc": ""
     },
     {
       "name": "234 Mile Rapid",
@@ -2829,7 +2829,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "Bridge Canyon Rapid",
@@ -2837,7 +2837,7 @@
       "civ": false,
       "diff": 4,
       "tier": "Solid rapid",
-      "desc": "A solid rapid with real waves and current to read."
+      "desc": ""
     },
     {
       "name": "Gneiss Canyon Rapid",
@@ -2845,7 +2845,7 @@
       "civ": false,
       "diff": 5,
       "tier": "Substantial rapid",
-      "desc": "A substantial rapid — bigger waves and a line that matters."
+      "desc": ""
     },
     {
       "name": "236.9 Mile Rapid",
@@ -2853,7 +2853,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "237 Mile Rapid",
@@ -2861,7 +2861,7 @@
       "civ": false,
       "diff": 2,
       "tier": "Minor rapid",
-      "desc": "A small, easy rapid with light waves."
+      "desc": ""
     },
     {
       "name": "Separation Rapid",
@@ -2869,7 +2869,7 @@
       "civ": false,
       "diff": 1,
       "tier": "Riffle",
-      "desc": "Historically infamous as the place where three men left the 1869 Powell Expedition; now largely calmed by Lake Mead's backwater."
+      "desc": "Where three men left the 1869 Powell Expedition."
     },
     {
       "name": "Lava Cliff Rapid",
@@ -2877,7 +2877,7 @@
       "civ": false,
       "diff": 1,
       "tier": "Riffle",
-      "desc": "Once a fearsome rapid near the canyon's end, now mostly drowned by reservoir water."
+      "desc": ""
     }
   ],
   "hikes": [
