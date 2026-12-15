@@ -28,7 +28,7 @@ import SunChart from './SunChart.jsx';
 import GearCost from './GearCost.jsx';
 import GearPhotos, { photosOf } from './GearPhotos.jsx';
 import * as gearPhotos from './photos.js';
-import { GearNote, GearNoteList, notesOf, RENTAL } from './GearNotes.jsx';
+import { GearNote, GearNoteList, notesOf, noteFor, RENTAL, rentalKey } from './GearNotes.jsx';
 import { applyTheme, riverCardStyle } from './theme.js';
 import { campHorizon, campSun, riverLine, dropHorizon, drops, dropsGPX, hasGeo, hikeTrack, onGeoChange, parseGPX, position, removeDrop, setHikeTrack, trackStats, updateDrop } from './geo/index.js';
 import { sunDay } from './geo/sun.js';
@@ -1183,6 +1183,16 @@ function useStore() {
         const id = `${g}~${by}`;
         const list = t.gnotes || [];
         return { ...t, gnotes: list.some((n) => n.id === id) ? list.map((n) => (n.id === id ? { ...n, text } : n)) : [...list, { id, g, by, text }] };
+      }),
+    // set several notes on one item at once: { by: text }
+    gearNotes: (g, texts) =>
+      edit((t) => {
+        let list = t.gnotes || [];
+        Object.entries(texts).forEach(([by, text]) => {
+          const id = `${g}~${by}`;
+          list = list.some((n) => n.id === id) ? list.map((n) => (n.id === id ? { ...n, text } : n)) : text ? [...list, { id, g, by, text }] : list;
+        });
+        return { ...t, gnotes: list };
       }),
     plan: (i, p) => edit((t) => ({ ...t, plans: { ...t.plans, [i]: { ...t.plans[i], ...p } } })),
   };
@@ -3133,6 +3143,11 @@ function RentEdit({ it, s, crew, patch }) {
   const setRow = (k, o) => patch({ ra: 'manual', ru: pack(all.map((r, j) => (j === k ? { ...r, ...o } : r))) });
   const removeSlot = (k) => {
     const n = Math.max(0, rn - 1);
+    // later units move up one, and so do their notes
+    const txt = (j) => (noteFor(s.trip, it.id, rentalKey(j)) || {}).text || '';
+    const moved = {};
+    for (let j = k; j < all.length; j++) if (txt(j) !== txt(j + 1)) moved[rentalKey(j)] = txt(j + 1);
+    if (Object.keys(moved).length) s.gearNotes(it.id, moved);
     patch({ rn: n > 0 ? String(+n.toFixed(2)) : '', ...(manual ? { ru: pack(all.filter((_, j) => j !== k)) } : {}) });
   };
   const toggleRow = (k, id) => {
@@ -3142,7 +3157,7 @@ function RentEdit({ it, s, crew, patch }) {
   return (
     <>
     <Step label="Group is renting" value={it.raw.rn} onChange={(x) => patch({ rn: x })} />
-    <GearNote it={it} s={s} by={RENTAL} show={rn > 0} />
+    <GearNote it={it} s={s} by={RENTAL} show={rn > 0 && rn < 1.5} />
     {rn > 0 && (
       <div className="assign">
         <button type="button" className="assignHead" aria-expanded={rentOpen} onClick={() => setRentOpen(!rentOpen)}>
@@ -3168,6 +3183,7 @@ function RentEdit({ it, s, crew, patch }) {
                     </button>
                   ))}
                 </div>
+                {slots.length > 1 && <GearNote it={it} s={s} by={rentalKey(k)} show />}
               </SwipeRow>
             ))}
           </>
