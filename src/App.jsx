@@ -2042,20 +2042,61 @@ function NeedField({ v, up, trip }) {
   );
 }
 
+// pick a category, or type a new one
+function CatField({ value, onChange, cats }) {
+  const [draft, setDraft] = useState(null);
+  const all = [...new Set([...GEAR_ALL.map((g) => g.c), ...(cats || []), value].filter(Boolean))].sort();
+  const name = (draft || '').trim().replace(/\s+/g, ' ');
+  const add = () => {
+    if (!name) return;
+    onChange(all.find((c) => c.toLowerCase() === name.toLowerCase()) || name);
+    setDraft(null);
+  };
+  if (draft !== null)
+    return (
+      <>
+        <Field
+          label="New category"
+          value={draft}
+          autoFocus
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              add();
+            }
+          }}
+        />
+        <div className="chips">
+          <button type="button" className="chip on" disabled={!name} onClick={add}>
+            Add category
+          </button>
+          <button type="button" className="chip" onClick={() => setDraft(null)}>
+            Cancel
+          </button>
+        </div>
+      </>
+    );
+  return (
+    <Sel label="Category" value={value} onChange={(x) => (x === '__new__' ? setDraft('') : onChange(x))}>
+      {!value && <option value="">Pick a category</option>}
+      <option value={'__new__'}>+ New category</option>
+      {all.map((c) => (
+        <option key={c} value={c}>
+          {c}
+        </option>
+      ))}
+    </Sel>
+  );
+}
+
 // the same fields for every item, whether it is being added or edited
 function GearFields({ v, up, days, trip, cats, T }) {
   const { list, unit } = costOf(v, days, rateFor(trip, v));
   return (
     <>
       <Field label="Item" value={v.n} onChange={(e) => up('n', e.target.value)} />
-      <Sel label="Category" value={v.c} onChange={(x) => up('c', x)}>
-        {!v.c && <option value="">Pick a category</option>}
-        {[...new Set([...GEAR_ALL.map((g) => g.c), ...(cats || []), v.c].filter(Boolean))].sort().map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </Sel>
+      <CatField value={v.c} onChange={(x) => up('c', x)} cats={cats} />
       <NeedField v={v} up={up} trip={trip} />
       <span className="label">How it’s split {T.btn('split')}</span>
       {T.box('split')}
