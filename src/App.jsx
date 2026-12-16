@@ -346,7 +346,7 @@ function hash53(str) {
 const st0cloud = () => null;
 
 // one-line description of what changed between two copies of a trip (for the activity feed)
-const KIND_LABEL = { crew: 'crew', meals: 'meal', gear: 'gear', boats: 'craft', cars: 'vehicle', places: 'place', log: 'journal entry', pay: 'payment', travel: 'travel day', photos: 'gear photo', gnotes: 'gear note' };
+const KIND_LABEL = { crew: 'crew', meals: 'meal', gear: 'gear', boats: 'craft', cars: 'vehicle', places: 'place', log: 'journal entry', pay: 'payment', travel: 'travel day', photos: 'gear photo', gnotes: 'gear note', jobs: 'job' };
 function summarize(a, b) {
   if (!a || !b) return null;
   const out = [];
@@ -1761,6 +1761,8 @@ function Crew({ s }) {
         Add person
       </button>
 
+      <Jobs s={s} />
+
       <span className="label mt">Crafts</span>
       {boats.map((b) => {
         const on = aboard(b.id);
@@ -1819,6 +1821,61 @@ function Crew({ s }) {
         Add craft
       </button>
       <Members s={s} part="bottom" />
+    </>
+  );
+}
+
+function Jobs({ s }) {
+  const t = s.trip;
+  const [fresh, setFresh] = useState(null);
+  const people = byFirst(t.crew);
+  return (
+    <>
+      <span className="label mt">Jobs</span>
+      {(t.jobs || []).map((j) => {
+        const on = people.filter((c) => (j.who || []).includes(c.id));
+        const free = people.filter((c) => !(j.who || []).includes(c.id));
+        const nm = (c) => shortOf(t.crew, c.id) || 'Unnamed';
+        const set = (who) => s.patch('jobs', j.id, { who });
+        return (
+          <Acc key={j.id} open={fresh === j.id} title={j.name || 'New job'} note={on.map(nm).join(', ') || null}>
+            <Field label="Job" value={j.name || ''} autoFocus={fresh === j.id} onChange={(e) => s.patch('jobs', j.id, { name: e.target.value })} />
+            <Field label="Description" area rows={2} value={j.desc || ''} onChange={(e) => s.patch('jobs', j.id, { desc: e.target.value })} />
+            {on.length ? (
+              <div className="chips">
+                {on.map((c) => (
+                  <button type="button" key={c.id} className="chip on" aria-label={'Remove ' + nm(c)} onClick={() => set(on.filter((x) => x.id !== c.id).map((x) => x.id))}>
+                    {nm(c)}&nbsp;<Icon name="close" size={14} />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {free.length ? (
+              <Sel value="" onChange={(v) => v && set([...on.map((x) => x.id), v])}>
+                <option value="">Add person</option>
+                {free.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {nm(c)}
+                  </option>
+                ))}
+              </Sel>
+            ) : null}
+            <button className="btn ghost danger" onClick={() => window.confirm(`Remove ${j.name || 'this job'}?`) && s.drop('jobs', j.id)}>
+              Remove
+            </button>
+          </Acc>
+        );
+      })}
+      <button
+        className="btn ghost mt-s"
+        onClick={() => {
+          const id = uid();
+          s.push('jobs', { id, name: '', desc: '', who: [] });
+          setFresh(id);
+        }}
+      >
+        Add job
+      </button>
     </>
   );
 }
