@@ -28,7 +28,8 @@ import SunChart from './SunChart.jsx';
 import GearCost from './GearCost.jsx';
 import GearPhotos, { photosOf } from './GearPhotos.jsx';
 import * as gearPhotos from './photos.js';
-import { GearNote, GearNoteList, notesOf, noteFor, RENTAL, rentalKey } from './GearNotes.jsx';
+import { GearNote, GearNoteList, notesOf, noteFor, RENTAL, rentalKey, bringKey } from './GearNotes.jsx';
+import { migrateNotes } from './gearNotes.js';
 import { applyTheme, riverCardStyle } from './theme.js';
 import { campHorizon, campSun, riverLine, dropHorizon, drops, dropsGPX, hasGeo, hikeTrack, onGeoChange, parseGPX, position, removeDrop, setHikeTrack, trackStats, updateDrop } from './geo/index.js';
 import { sunDay } from './geo/sun.js';
@@ -783,7 +784,7 @@ function useStore() {
     const oldName = (t, g) => t.id === SEED.id && GEAR_RENAMES[g.n];
     const qtyOld = (t) => t.id === SEED.id && t.qtyV !== SEED.qtyV;
     // one-time upgrades only: they must never rerun on a trip being edited (clearing a quantity would snap it back)
-    const stale = st.trips.filter((t) => (t.rentV !== 3 || qtyOld(t) || alignTrip(t) !== t) && ((st.sync || {})[t.id] || {}).role !== 'viewer');
+    const stale = st.trips.filter((t) => (t.rentV !== 3 || qtyOld(t) || alignTrip(t) !== t || migrateNotes(t) !== t) && ((st.sync || {})[t.id] || {}).role !== 'viewer');
     if (!stale.length) return;
     const t0 = now();
     const trips = st.trips.map((t0t) => {
@@ -793,7 +794,8 @@ function useStore() {
       const rent = t.rentV >= 2 || sq ? {} : convertRentals(t);
       const gear = (sq ? applySheetQty(t.gear || [], SEED.gear) : t.gear || []).map((g) => ({ ...g, c: recat(g), ...(oldName(t, g) ? { n: GEAR_RENAMES[g.n] } : {}), ...(rent[g.id] || {}) }));
       // stamped under newer edits elsewhere: a stale copy upgraded on open must not overwrite the crew's work
-      return stamp(t, { ...t, rentV: 3, ...(sq ? { qtyV: SEED.qtyV } : {}), gear: t.rentV === 3 ? gear : convertSplits({ ...t, gear }), at: t0 }, t0, true);
+      const nt = migrateNotes(t);
+      return stamp(t, { ...t, ...(nt !== t ? { gnotes: nt.gnotes } : {}), rentV: 3, ...(sq ? { qtyV: SEED.qtyV } : {}), gear: t.rentV === 3 ? gear : convertSplits({ ...t, gear }), at: t0 }, t0, true);
     });
     persist({ ...st, trips });
     stale.forEach((t) => {
@@ -3318,6 +3320,11 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
   const removeUnit = (i) => {
     const b = bringForm(e, me, ids);
     const n = Math.max(0, num(base.bring ?? b.bring) - 1);
+    // later items move up one, and so do their notes
+    const txt = (j) => (noteFor(s.trip, it.id, bringKey(me, j)) || {}).text || '';
+    const moved = {};
+    for (let j = i; j < units.length; j++) if (txt(j) !== txt(j + 1)) moved[bringKey(me, j)] = txt(j + 1);
+    if (Object.keys(moved).length) s.gearNotes(it.id, moved);
     patch({ e: { ...it.e, [me]: { ...b, bring: n > 0 ? String(+n.toFixed(2)) : '', use: b.use.filter((_, j) => j !== i) } } });
   };
   const pick = (i, id) => {
@@ -3426,7 +3433,6 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
           ) : (
             <>
               <Step label={you ? 'Quantity I can bring' : `Quantity ${first} can bring`} value={e.bring !== undefined ? e.bring : base.bring} onChange={setBring} />
-              <GearNote key={me} it={it} s={s} by={me} show={num(e.bring !== undefined ? e.bring : base.bring) > 0} />
               {units.length > 0 && (
                 <div className="assign">
                   <button type="button" className="assignHead" aria-expanded={useOpen} onClick={() => setUseOpen(!useOpen)}>
@@ -3450,6 +3456,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
                           </button>
                         ))}
                       </div>
+                      <GearNote key={me + i} it={it} s={s} by={bringKey(me, i)} show />
                     </SwipeRow>
                   ))}
                   {useOpen && units.length > 30 && <div className="muted">The other {units.length - 30} use the default.</div>}

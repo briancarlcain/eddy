@@ -1,17 +1,9 @@
 import React, { useState } from 'react';
 
-// Short notes on a gear item: one per person for what they bring, and one for the group's rental.
+// Short notes on a gear item: one per rented unit and one per item a person brings.
 // Kept in their own list so writing one never touches anyone's quantities.
-export const RENTAL = 'rent';
-// one note per rented unit, numbered from 1
-export const rentalKey = (k) => `rent.${k + 1}`;
-const unitNo = (by) => (/^rent\.\d+$/.test(by || '') ? +by.slice(5) : 0);
-export const isRental = (by) => by === RENTAL || unitNo(by) > 0;
-export const notesOf = (trip, itemId) => {
-  const rn = Math.round(+((trip.gear || []).find((g) => g.id === itemId) || {}).rn || 0);
-  return (trip.gnotes || []).filter((n) => n.g === itemId && (n.text || '').trim() && unitNo(n.by) <= rn);
-};
-export const noteFor = (trip, itemId, by) => (trip.gnotes || []).find((n) => n.g === itemId && n.by === by);
+import { RENTAL, rentalKey, bringKey, parseBy, isRental, bringCount, notesOf, noteFor } from './gearNotes.js';
+export { RENTAL, rentalKey, bringKey, notesOf, noteFor };
 
 const canEdit = (s) => (s.sync[s.trip.id] || {}).role !== 'viewer';
 
@@ -29,7 +21,7 @@ export function GearNote({ it, s, by, show }) {
       </button>
       {open &&
         (edit ? (
-          <textarea rows={2} maxLength={300} autoFocus={!has} aria-label={isRental(by) ? (unitNo(by) ? `Rental ${unitNo(by)} note` : 'Rental note') : 'Note'} placeholder="Size, brand, color…" value={text} onChange={(e) => s.gearNote(it.id, by, e.target.value)} />
+          <textarea rows={2} maxLength={300} autoFocus={!has} aria-label={isRental(by) ? (parseBy(by).n ? `Rental ${parseBy(by).n} note` : 'Rental note') : `Item ${parseBy(by).n} note`} placeholder="Size, brand, color…" value={text} onChange={(e) => s.gearNote(it.id, by, e.target.value)} />
         ) : (
           <div className="gnoteText">{text}</div>
         ))}
@@ -37,11 +29,16 @@ export function GearNote({ it, s, by, show }) {
   );
 }
 
-// read-only list of the notes that don't already have their own link on this row
+// read-only list of the notes that don't already have their own link on this row (skip: owners to leave out)
 export function GearNoteList({ it, s, crew, skip = [], label }) {
   const [open, setOpen] = useState(false);
-  const name = (id) => (id === RENTAL ? 'Rental' : unitNo(id) ? `Rental ${unitNo(id)}` : (crew.find((c) => c.id === id) || {}).name || 'Unnamed');
-  const list = notesOf(s.trip, it.id).filter((n) => !skip.includes(n.by) && !(skip.includes(RENTAL) && isRental(n.by)));
+  const name = (by) => {
+    const p = parseBy(by);
+    if (p.rent) return p.n ? `Rental ${p.n}` : 'Rental';
+    const who = (crew.find((c) => c.id === p.owner) || {}).name || 'Unnamed';
+    return bringCount(s.trip, it.id, p.owner) > 1 ? `${who} · Item ${p.n}` : who;
+  };
+  const list = notesOf(s.trip, it.id).filter((n) => !skip.includes(parseBy(n.by).owner));
   if (!list.length) return null;
   return (
     <div className="gnote">
