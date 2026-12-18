@@ -5795,7 +5795,7 @@ const qualWord = (q) => (q == null ? '' : q <= 3 ? 'basic' : q <= 6 ? 'good' : q
 // mile 0 at the bottom, downstream up the page
 const y = (m) => TOPPAD + (MAXMILE - m) * PPM;
 
-const PILL_W = 34;
+const PILL_W = 46;
 const FMAX = { q: 9, s: 9, d: 9, hq: 5, hd: 5 };
 const FCAT = { q: 'c', s: 'c', d: 'r', hq: 'h', hd: 'h' };
 const FNAME = { q: 'camp qual', s: 'camp size', d: 'rapid diff', hq: 'hike qual', hd: 'hike diff' };
@@ -5855,7 +5855,7 @@ function RiverMap({ s }) {
     if (el && width) el.scrollTop = el.scrollHeight;
   }, [width]);
 
-  const riverX = Math.round(width * 0.5);
+  const riverX = Math.round(width * 0.47); // a little left of centre: the sun pills line up down the right edge
   const barMaxR = width - riverX - 15;
   const barMaxL = riverX - 30;
 
@@ -6052,8 +6052,9 @@ function RiverMap({ s }) {
             {RIVER.camps.map((c, i) => {
               if (!campVis(c)) return null;
               const right = c.bank === 'R';
-              const room = sunPills ? PILL_W + 5 : 0;
-              const len = c.size == null ? 11 : Math.max(8, (((right ? barMaxR : barMaxL) - 4 - room) * c.size) / 9);
+              // with sun pills both banks share one scale that stops short of the pill column
+              const campMax = sunPills ? Math.min(barMaxL, width - riverX - 35 - PILL_W) : right ? barMaxR : barMaxL;
+              const len = c.size == null ? 11 : Math.max(8, ((campMax - 4) * c.size) / 9);
               const col = qColor(c.qual);
               const light = `color-mix(in srgb, ${col} 78%, #f3efd6 22%)`;
               return (
@@ -6075,16 +6076,26 @@ function RiverMap({ s }) {
                       boxShadow: planned.has(c.name) ? '0 0 0 1.4px #2c1b0f' : undefined,
                     }}
                   />
-                  {sunPills && sunPills[i] ? (
-                    <span className="sunPill" aria-hidden="true" style={{ width: PILL_W, [right ? 'left' : 'right']: len + 3 }}>
-                      {sunPills[i].map(([a, b], k) => (
-                        <i key={k} style={{ left: a + '%', width: b - a + '%' }} />
-                      ))}
-                    </span>
-                  ) : null}
                 </div>
               );
             })}
+
+            {sunPills &&
+              RIVER.camps.map((c, i) =>
+                campVis(c) && sunPills[i] ? (
+                  <span
+                    key={'p' + i}
+                    className="sunPill"
+                    aria-hidden="true"
+                    style={{ width: PILL_W, left: width - 30 - PILL_W, top: tops.c[i] - 3 }}
+                    onClick={() => open('camp', c, 'c' + i)}
+                  >
+                    {sunPills[i].map(([a, b], k) => (
+                      <i key={k} style={{ left: a + '%', width: b - a + '%' }} />
+                    ))}
+                  </span>
+                ) : null
+              )}
 
             {RIVER.landmarks.map((d, i) => (
               <div
