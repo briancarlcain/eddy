@@ -93,11 +93,7 @@ const MAX_TILES = 30;
 
 export const fmtTime = (d, tz) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz });
 const todayIn = (tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date());
-// the launch date while it is still ahead; once it has passed, today
-const startDate = (launch, tz) => {
-  const today = todayIn(tz);
-  return launch && launch >= today ? launch : today;
-};
+const startDate = (d, tz) => d || todayIn(tz);
 const pinIcon = (on) =>
   L.divIcon({ className: 'dropPin' + (on ? ' on' : ''), html: '<span></span>', iconSize: [22, 30], iconAnchor: [11, 29] });
 

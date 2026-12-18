@@ -248,13 +248,15 @@ function sun(iso, lat, lon) {
 const clock = (d) => (d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: RIVER.tz }) : '—');
 const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: RIVER.tz }).format(new Date());
 const campOf = (p) => (p && p.camp ? RIVER.camps.find((c) => c.name === p.camp && (p.mile == null || c.mile === p.mile)) || RIVER.camps.find((c) => c.name === p.camp) : null);
-// the night a trip spends at this camp, else the launch day (if a trip is open on this river), else today
-function campDate(trip, c) {
-  if (trip && okDate(trip.start)) {
-    const i = Object.keys(trip.plans || {}).find((k) => trip.plans[k]?.camp === c.name);
-    return i != null ? addDays(trip.start, +i) : trip.start;
+// default date for sun views: the middle of the soonest trip on this river that hasn't started, else today
+function sunDate(trips, rid = RIVER.id) {
+  const today = todayISO();
+  let next = null;
+  for (const t of trips || []) {
+    if (riverOf(t) !== rid || !okDate(t.start) || t.start < today) continue;
+    if (!next || t.start < next.start) next = t;
   }
-  return todayISO();
+  return next ? addDays(next.start, Math.floor((parseInt(next.days, 10) || 0) / 2)) : today;
 }
 // terrain-aware sun for a camp: { on, off, hours, spans, rise, set } or null when the river has no terrain data
 const campSunOn = (c, iso) => (c && iso ? campSun(RIVER.id, c, iso, RIVER.tz) : null);
@@ -6143,6 +6145,7 @@ function RiverMap({ s }) {
       <DetailSheet
         sheet={sheet}
         trip={s.trip}
+        trips={s.trips}
         onClose={() => {
           setSheet(null);
           setSel(null);
@@ -6163,7 +6166,7 @@ function RiverTopo({ s }) {
     [s.trip]
   );
   const colors = useMemo(() => ({ camp: qColor, hike: hColor, rapid: RAPIDCOL }), []);
-  const date = s.trip && okDate(s.trip.start) ? s.trip.start : null;
+  const date = sunDate(s.trips);
   const open = (kind, item) => {
     setSheet({ kind: kind === 'landmark' ? 'rapid' : kind, item, geoKind: kind });
     // the shade timeline shows direct sun for the last camp or pin you opened
@@ -6191,6 +6194,7 @@ function RiverTopo({ s }) {
       <DetailSheet
         sheet={shown}
         trip={s.trip}
+        trips={s.trips}
         onClose={() => setSheet(null)}
         actions={shown && shown.kind === 'hike' ? <HikeTrack item={shown.item} /> : null}
       />
@@ -6266,8 +6270,20 @@ function SpotSun({ lat, lon, h, iso }) {
   );
 }
 
-function DropDetails({ d, trip }) {
-  const [iso, setIso] = useState(trip && okDate(trip.start) ? trip.start : todayISO());
+function CampSpot({ c, cp, ch, trips }) {
+  const [iso, setIso] = useState(() => sunDate(trips));
+  return (
+    <>
+      <div className="row mb-s">
+        <Field type="date" value={iso} onChange={(e) => okDate(e.target.value) && setIso(e.target.value)} />
+      </div>
+      {cp && ch ? <SpotSun lat={cp.lat} lon={cp.lon} h={ch} iso={iso} /> : <CampSunLine c={c} iso={iso} />}
+    </>
+  );
+}
+
+function DropDetails({ d, trips }) {
+  const [iso, setIso] = useState(() => sunDate(trips));
   const h = dropHorizon(d);
   return (
     <>
@@ -6352,7 +6368,7 @@ function FGrp({ name, kind, sets, toggle }) {
   );
 }
 
-function DetailSheet({ sheet, onClose, trip, actions }) {
+function DetailSheet({ sheet, onClose, trip, trips, actions }) {
   if (!sheet) return <div className="sheet" />;
   const { kind, item: d } = sheet;
   let name = '';
@@ -6408,7 +6424,7 @@ function DetailSheet({ sheet, onClose, trip, actions }) {
     desc = (
       <>
         <div>{desc}</div>
-        {cp && ch ? <SpotSun lat={cp.lat} lon={cp.lon} h={ch} iso={campDate(trip, d)} /> : <CampSunLine c={d} iso={campDate(trip, d)} />}
+        <CampSpot c={d} cp={cp} ch={ch} trips={trips} />
         {cp ? <div className="muted small mt">{cp.lat.toFixed(5)}, {cp.lon.toFixed(5)} · {cp.gps ? 'GPS position' : 'placed from the river mile'}</div> : null}
       </>
     );
@@ -6432,7 +6448,7 @@ function DetailSheet({ sheet, onClose, trip, actions }) {
         ) : null}
       </>
     );
-    desc = <DropDetails d={d} trip={trip} />;
+    desc = <DropDetails d={d} trips={trips} />;
   } else if (kind === 'geo') {
     name = d.full;
     meta = (
@@ -6577,8 +6593,7 @@ function Search({ data, placeholder, render, kind }) {
 }
 
 function Camps({ s }) {
-  const t = s?.trip;
-  const [iso, setIso] = useState(t && okDate(t.start) ? t.start : todayISO());
+  const [iso, setIso] = useState(() => sunDate(s?.trips));
   const geo = hasGeo(RIVER.id);
   return (
     <>
