@@ -64,6 +64,20 @@ const hm = (d, tz) => d.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-dig
   near(d.on.getTime(), d.rise.getTime(), 3 * 60000, 'morning unaffected with open east');
 }
 
+// --- a tower in the south-east: sun at sunrise, shade behind the tower, sun again, then sunset
+{
+  const lat = 36, lon = -112;
+  const h = new Float32Array(180); // 2 deg per slot, flat except a 70 deg tower across az 100-140
+  for (let i = 50; i < 70; i++) h[i] = 70;
+  const d = sunDay('2026-06-21', lat, lon, 'America/Phoenix', decodeHorizon(encodeHorizon(h)));
+  assert.equal(d.spans.length, 2, 'two sun spells around the tower');
+  const [[a0, a1], [b0, b1]] = d.spans;
+  assert.ok(a0 < a1 && a1 < b0 && b0 < b1, 'spells are ordered with a shaded gap between them');
+  near(a0.getTime(), d.rise.getTime(), 3 * 60000, 'first spell starts at sunrise');
+  near(b1.getTime(), d.set.getTime(), 3 * 60000, 'last spell ends at sunset');
+  near(d.hours, (a1 - a0 + (b1 - b0)) / 3600000, 0.1, 'hours add up the spells only');
+}
+
 // --- shipped Grand Canyon data: the line spans the river's miles and every camp has a horizon
 {
   const geo = JSON.parse(readFileSync('data/geo/grand-canyon.json', 'utf8'));
