@@ -1164,3 +1164,18 @@ html.mapLock body { position: fixed; inset: 0; width: 100%; }
 .cbItemHead { padding: 7px 0; }
 .campSun { margin-top: 4px; line-height: 1.35; }
 .poi { padding-top: 7px; padding-bottom: 7px; }
+
+/* compact map headers: legend and Filters share a row, switch chips and tabs sit tighter */
+#mapHeader { padding-top: 6px; padding-bottom: 7px; }
+#mapHeader .hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+#mapHeader .keys { gap: 2px; margin-top: 0; }
+#mapHeader .kgrp { grid-template-columns: 48px 40px auto; gap: 6px; }
+#mapHeader .kgrp .kbar { width: 40px !important; height: 7px; }
+#mapHeader .klabel { width: auto; text-align: left; font-size: 10px; }
+#mapHeader .knote { font-size: 9.5px; white-space: nowrap; }
+#mapHeader .fbar { flex-direction: column; align-items: flex-end; gap: 3px; margin-top: 0; flex: none; }
+#mapHeader .fbtn { min-height: 34px; }
+#mapHeader .fsum { max-width: 130px; white-space: normal; text-align: right; line-height: 1.2; }
+.rg .mapMode { padding: 6px 15px 7px; }
+.rg .mapMode .chip { padding: 5px 12px; }
+.shell.onmap .tabs { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 7px; }

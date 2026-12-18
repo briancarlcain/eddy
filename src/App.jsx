@@ -5961,6 +5961,7 @@ function RiverMap({ s }) {
             <span id="hmile">Mile {Math.round(mile)}</span>
           </div>
         </div>
+        <div className="hrow">
         <div className="keys">
           <div className="kgrp">
             <span className="klabel">Camps</span>
@@ -5984,7 +5985,8 @@ function RiverMap({ s }) {
             <span>Filters</span>
             <span className="fcount">{badge.n}</span>
           </button>
-          <span className="fsum">{badge.text}</span>
+          {badge.n ? <span className="fsum">{badge.text}</span> : null}
+        </div>
         </div>
       </header>
 
