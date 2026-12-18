@@ -5795,6 +5795,7 @@ const qualWord = (q) => (q == null ? '' : q <= 3 ? 'basic' : q <= 6 ? 'good' : q
 // mile 0 at the bottom, downstream up the page
 const y = (m) => TOPPAD + (MAXMILE - m) * PPM;
 
+const PILL_W = 34;
 const FMAX = { q: 9, s: 9, d: 9, hq: 5, hd: 5 };
 const FCAT = { q: 'c', s: 'c', d: 'r', hq: 'h', hd: 'h' };
 const FNAME = { q: 'camp qual', s: 'camp size', d: 'rapid diff', hq: 'hike qual', hd: 'hike diff' };
@@ -5816,14 +5817,15 @@ function RiverMap({ s }) {
   const [paneH, setPaneH] = useState(null);
   const geo = hasGeo(RIVER.id);
   const [sunIso, setSunIso] = useState(() => sunDate(s.trips));
-  // each camp's direct-sun hours against the other camps on this river that day: 0 = none, up to 1 = the most
-  const sunRel = useMemo(() => {
+  // one sunrise-to-sunset scale for every camp; per camp, its direct-sun spells as % of that scale
+  const sunPills = useMemo(() => {
     if (!geo) return null;
-    const hrs = RIVER.camps.map((c) => campSunOn(c, sunIso)?.hours ?? null);
-    const lit = hrs.filter((v) => v != null && v > 0);
-    if (!lit.length) return null;
-    const lo = Math.min(...lit), span = Math.max(...lit) - lo;
-    return hrs.map((v) => (v == null ? null : v <= 0 ? 0 : span < 0.25 ? 1 : 0.12 + (0.88 * (v - lo)) / span));
+    const cs = RIVER.camps.map((c) => campSunOn(c, sunIso));
+    const ok = cs.filter((v) => v && v.rise && v.set);
+    if (!ok.length) return null;
+    const t0 = Math.min(...ok.map((v) => v.rise.getTime())), t1 = Math.max(...ok.map((v) => v.set.getTime()));
+    const pc = (d) => Math.max(0, Math.min(100, ((d.getTime() - t0) / (t1 - t0)) * 100));
+    return cs.map((v) => (v && v.rise ? v.spans.filter((x) => x[1]).map(([a, b]) => [pc(a), pc(b)]) : null));
   }, [geo, sunIso]);
 
   const planned = useMemo(
@@ -5963,7 +5965,7 @@ function RiverMap({ s }) {
           <div className="kgrp">
             <span className="klabel">Camps</span>
             <div className="kbar kqual" />
-            <span className="knote">quality · size{sunRel ? ' · sun' : ''}</span>
+            <span className="knote">quality · size{sunPills ? ' · sun' : ''}</span>
           </div>
           <div className="kgrp">
             <span className="klabel">Rapids</span>
@@ -6050,7 +6052,8 @@ function RiverMap({ s }) {
             {RIVER.camps.map((c, i) => {
               if (!campVis(c)) return null;
               const right = c.bank === 'R';
-              const len = c.size == null ? 11 : Math.max(8, (((right ? barMaxR : barMaxL) - 4) * c.size) / 9);
+              const room = sunPills ? PILL_W + 5 : 0;
+              const len = c.size == null ? 11 : Math.max(8, (((right ? barMaxR : barMaxL) - 4 - room) * c.size) / 9);
               const col = qColor(c.qual);
               const light = `color-mix(in srgb, ${col} 78%, #f3efd6 22%)`;
               return (
@@ -6072,12 +6075,12 @@ function RiverMap({ s }) {
                       boxShadow: planned.has(c.name) ? '0 0 0 1.4px #2c1b0f' : undefined,
                     }}
                   />
-                  {sunRel && sunRel[i] != null ? (
-                    <span
-                      className="sunDot"
-                      aria-hidden="true"
-                      style={{ [right ? 'right' : 'left']: -4.5, background: `conic-gradient(#f2b233 ${Math.round(sunRel[i] * 360)}deg, #f7efd6 0)` }}
-                    />
+                  {sunPills && sunPills[i] ? (
+                    <span className="sunPill" aria-hidden="true" style={{ width: PILL_W, [right ? 'left' : 'right']: len + 3 }}>
+                      {sunPills[i].map(([a, b], k) => (
+                        <i key={k} style={{ left: a + '%', width: b - a + '%' }} />
+                      ))}
+                    </span>
                   ) : null}
                 </div>
               );
