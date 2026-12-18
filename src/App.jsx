@@ -5814,6 +5814,17 @@ function RiverMap({ s }) {
   const chart = useRef(null);
   const [chartLeft, setChartLeft] = useState(0);
   const [paneH, setPaneH] = useState(null);
+  const geo = hasGeo(RIVER.id);
+  const [sunIso, setSunIso] = useState(() => sunDate(s.trips));
+  // each camp's direct-sun hours against the other camps on this river that day: 0 = none, up to 1 = the most
+  const sunRel = useMemo(() => {
+    if (!geo) return null;
+    const hrs = RIVER.camps.map((c) => campSunOn(c, sunIso)?.hours ?? null);
+    const lit = hrs.filter((v) => v != null && v > 0);
+    if (!lit.length) return null;
+    const lo = Math.min(...lit), span = Math.max(...lit) - lo;
+    return hrs.map((v) => (v == null ? null : v <= 0 ? 0 : span < 0.25 ? 1 : 0.12 + (0.88 * (v - lo)) / span));
+  }, [geo, sunIso]);
 
   const planned = useMemo(
     () => new Set(Object.values(s.trip?.plans || {}).filter((p) => p.camp).map((p) => p.camp)),
@@ -5952,7 +5963,7 @@ function RiverMap({ s }) {
           <div className="kgrp">
             <span className="klabel">Camps</span>
             <div className="kbar kqual" />
-            <span className="knote">quality · size</span>
+            <span className="knote">quality · size{sunRel ? ' · sun' : ''}</span>
           </div>
           <div className="kgrp">
             <span className="klabel">Rapids</span>
@@ -6061,6 +6072,13 @@ function RiverMap({ s }) {
                       boxShadow: planned.has(c.name) ? '0 0 0 1.4px #2c1b0f' : undefined,
                     }}
                   />
+                  {sunRel && sunRel[i] != null ? (
+                    <span
+                      className="sunDot"
+                      aria-hidden="true"
+                      style={{ [right ? 'right' : 'left']: -4.5, background: `conic-gradient(#f2b233 ${Math.round(sunRel[i] * 360)}deg, #f7efd6 0)` }}
+                    />
+                  ) : null}
                 </div>
               );
             })}
@@ -6118,6 +6136,13 @@ function RiverMap({ s }) {
             <FGrp name="Quality" kind="hq" sets={sets} toggle={toggle} />
             <FGrp name="Difficulty" kind="hd" sets={sets} toggle={toggle} />
           </FSec>
+
+          {geo ? (
+            <div className="fsec">
+              <div className="fseckicker">Sun in camp on</div>
+              <Field type="date" value={sunIso} onChange={(e) => okDate(e.target.value) && setSunIso(e.target.value)} />
+            </div>
+          ) : null}
 
           <div className="fshint">
             Tap a number to hide it · camp quality &amp; size run 1–9, hikes run 1–5. Items with no rating stay on the
