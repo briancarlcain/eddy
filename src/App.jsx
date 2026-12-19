@@ -2533,7 +2533,7 @@ function GroupRow({ it, s, crew, days, cats, by, open, onOpen }) {
             </div>
           )}
           <RentEdit it={it} s={s} crew={crew} patch={(o) => s.patch('gear', it.id, o)} />
-          <GearNoteList it={it} s={s} crew={crew} skip={[RENTAL]} label="Crew" />
+          <GearNoteList it={it} s={s} crew={crew} skip={[RENTAL]} />
           {it.loose > 0.005 && <div className="muted">{usd(it.loose)} is not assigned to anyone yet.</div>}
           <ItemEdit it={it} s={s} days={days} cats={cats} patch={(o) => s.patch('gear', it.id, o)} />
         </div>
@@ -3471,7 +3471,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
             </>
           )}
 
-          <GearNoteList it={it} s={s} crew={crew} skip={me && crew.length ? [me, RENTAL] : []} label={me && crew.length ? 'Others’' : 'Crew'} />
+          <GearNoteList it={it} s={s} crew={crew} skip={me && crew.length ? [me, RENTAL] : []} />
 
           {it.loose > 0.005 && <div className="muted">{usd(it.loose)} is not assigned to anyone yet.</div>}
 
