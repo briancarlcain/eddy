@@ -2152,13 +2152,11 @@ function CatField({ value, onChange, cats }) {
 }
 
 // the same fields for every item, whether it is being added or edited
-function GearFields({ v, up, days, trip, cats, T }) {
+// cost per item and how it is split: on the item when tapped, and in the add form
+function PriceSplit({ v, up, days, trip, T }) {
   const { list, unit } = costOf(v, days, rateFor(trip, v));
   return (
     <>
-      <Field label="Item" value={v.n} onChange={(e) => up('n', e.target.value)} />
-      <CatField value={v.c} onChange={(x) => up('c', x)} cats={cats} />
-      <NeedField v={v} up={up} trip={trip} />
       <span className="label">How it’s split {T.btn('split')}</span>
       {T.box('split')}
       <div className="chips">
@@ -2177,6 +2175,17 @@ function GearFields({ v, up, days, trip, cats, T }) {
           ? `Each item costs ${usdCents(unit)} for ${days} days.`
           : 'No price set: this item costs nothing.'}
       </div>
+    </>
+  );
+}
+
+function GearFields({ v, up, days, trip, cats, T, pricing = true }) {
+  return (
+    <>
+      <Field label="Item" value={v.n} onChange={(e) => up('n', e.target.value)} />
+      <CatField value={v.c} onChange={(x) => up('c', x)} cats={cats} />
+      <NeedField v={v} up={up} trip={trip} />
+      {pricing && <PriceSplit v={v} up={up} days={days} trip={trip} T={T} />}
       <span className="label">Priority</span>
       <div className="chips">
         {[['', 'None'], ...Object.entries(REQ).map(([k, r]) => [k, r[0]])].map(([k, l]) => (
@@ -3201,7 +3210,7 @@ function ItemEdit({ it, s, days, cats, patch }) {
   return (
     <details className="gdet">
       <summary>Edit item</summary>
-      <GearFields v={v} up={(k, x) => patch({ [k]: x })} days={days} trip={s.trip} cats={cats} T={T} />
+      <GearFields v={v} up={(k, x) => patch({ [k]: x })} days={days} trip={s.trip} cats={cats} T={T} pricing={false} />
       <Field area label="Description" value={it.raw.note || ''} onChange={(ev) => patch({ note: ev.target.value })} placeholder="What it is, sizes, where to rent it…" />
       <button
         className="btn ghost danger mt-s"
@@ -3303,6 +3312,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
   const tag = REQ[it.req];
   const st = gearStatus(it);
   const patch = (o) => s.patch('gear', it.id, o);
+  const T = useTip();
   const e = it.e[me] || {};
   const ids = new Set(crew.map((c) => c.id));
   const first = shortOf(crew, me) || (name || '').split(' ')[0] || 'them';
@@ -3426,6 +3436,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
         <div className="grBody">
           {it.raw.note ? <div className="gdesc">{it.raw.note}</div> : null}
           <GearPhotos it={it} s={s} crew={crew} by={me} />
+          <PriceSplit v={{ s: it.split, f: it.raw.f, d: it.raw.d, pm: it.raw.pm, dk: it.raw.dk, dv: it.raw.dv, tx: it.raw.tx, tr: it.raw.tr }} up={(k, x) => patch({ [k]: x })} days={days} trip={s.trip} T={T} />
           {crew.length === 0 ? (
             <div className="muted">Add crew on the Crew tab first.</div>
           ) : !me ? (
