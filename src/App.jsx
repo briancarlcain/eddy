@@ -1897,7 +1897,7 @@ function Meals({ s }) {
         .filter(Boolean)
         .forEach((v) => m.set(v.toLowerCase(), { text: v }))
     );
-    (t.shop || []).forEach((x) => x.name && m.set(x.name.trim().toLowerCase(), { text: x.name.trim(), id: x.id }));
+    (t.shop || []).forEach((x) => x.name && m.set(x.name.trim().toLowerCase(), { text: x.name.trim(), id: x.id, done: !!x.done }));
     return [...m.values()].sort((a, b) => a.text.localeCompare(b.text));
   }, [t.meals, t.shop]);
   const addShop = () => {
@@ -1906,6 +1906,8 @@ function Meals({ s }) {
     s.push('shop', { name: v });
     setDraft('');
   };
+  // a meal ingredient gets its own list entry the first time it's checked
+  const check = (x) => (x.id ? s.patch('shop', x.id, { done: !x.done }) : s.push('shop', { name: x.text, done: true }));
 
   if (shop)
     return (
@@ -1929,7 +1931,10 @@ function Meals({ s }) {
           {list.length ? (
             list.map((x) => (
               <div className="shop shopRow" key={x.text.toLowerCase()}>
-                <span>{x.text}</span>
+                <label className={'shopItem' + (x.done ? ' done' : '')}>
+                  <input type="checkbox" checked={!!x.done} onChange={() => check(x)} />
+                  <span>{x.text}</span>
+                </label>
                 {x.id ? (
                   <button className="shopDel" aria-label={'Remove ' + x.text} onClick={() => s.drop('shop', x.id)}>
                     ×
