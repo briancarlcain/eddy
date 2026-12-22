@@ -814,6 +814,9 @@ html.lockScroll, html.lockScroll body { overflow: hidden; overscroll-behavior: n
 .rg .shopRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rg .shopDel { flex: none; width: 32px; height: 32px; border: 0; background: transparent; color: var(--ink-faint); font-size: 22px; line-height: 1; border-radius: 16px; }
 .rg .shopDel:active { background: var(--accent-soft); }
+.rg .shopItem { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.rg .shopItem input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.rg .shopItem.done span { text-decoration: line-through; color: var(--ink-faint); }
 
 .rg .rend .label { font-size: 13px; font-weight: 600; color: var(--ink-dim); margin: 0 0 6px; padding: 0; border: 0; }
 .rg .rend.two { margin-bottom: 12px; }
