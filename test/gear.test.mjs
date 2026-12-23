@@ -316,6 +316,9 @@ console.log('tax and discount tests passed');
   near(unit({}, { taxDef: 'g', taxRate: '10' }), 110, 'new default');
   near(unit({ tr: 'base' }, { taxDef: 'g', taxRate: '10' }), 106, 'old default still pickable');
   near(unit({}, { taxRates: undefined, taxDef: undefined }), 106, 'one rate, as before');
+  near(unit({ tp: '8' }), 108, 'own rate');
+  near(unit({ tp: '' }), 100, 'no tax');
+  near(unit({ tp: '8', tx: true, tr: 'g' }), 108, 'own rate beats older picks');
 }
 console.log('tax rate tests passed');
 
