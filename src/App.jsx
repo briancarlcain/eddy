@@ -5198,9 +5198,20 @@ function Ledger({ s }) {
                       </button>
                     ))}
                 </div>
-                <button className="btn ghost danger mt-s" onClick={() => window.confirm(`Remove ${p.what || 'this payment'}?`) && s.drop('pay', p.id)}>
-                  Remove
-                </button>
+                <div className="chips mt-s">
+                  <button
+                    className="chip on"
+                    onClick={() => {
+                      if (!p.what && !p.by && !p.to && !num(p.amt)) s.drop('pay', p.id);
+                      setOpenPay(null);
+                    }}
+                  >
+                    Done
+                  </button>
+                  <button className="chip danger" onClick={() => window.confirm(`Remove ${p.what || 'this payment'}?`) && s.drop('pay', p.id)}>
+                    Remove
+                  </button>
+                </div>
               </div>
             )}
           </div>
