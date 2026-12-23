@@ -20,8 +20,10 @@ export const defaultTaxId = (t) => {
   const list = taxRatesOf(t);
   return (list.find((r) => r.id === t.taxDef) || list.find((r) => r.id === 'base') || list[0]).id;
 };
-// the percent an item is taxed at: its own pick (tr), else the default
+// the percent an item is taxed at: its own (tp), else what older copies picked (tx, tr, the trip's default)
 export const rateFor = (t, g) => {
+  if (g.tp !== undefined) return g.tp;
+  if (g.tx) return 0;
   const own = g.tr && g.tr !== defaultTaxId(t) && taxRatesOf(t).find((r) => r.id === g.tr);
   return own ? own.pct : t.taxRate;
 };
@@ -30,7 +32,7 @@ export const costOf = (g, days, rate) => {
   const list = priceOf(g, days);
   const v = Math.max(0, num(g.dv));
   const off = g.dk === 'pct' ? (list * Math.min(100, v)) / 100 : g.dk === 'amt' ? Math.min(list, v) : 0;
-  const tax = g.tx ? 0 : ((list - off) * Math.max(0, num(rate))) / 100;
+  const tax = g.tx && g.tp === undefined ? 0 : ((list - off) * Math.max(0, num(rate))) / 100;
   return { list, off, tax, unit: list - off + tax };
 };
 export const priceMode = (g, days) => {

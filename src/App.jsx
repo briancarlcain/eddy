@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createRoot } from 'react-dom/client';
 import { BUILTIN_RIVERS, DEFAULT_RIVER, normalizeRiver } from './rivers.js';
 import GENERAL from '../data/general.json';
-import { bringForm, costOf, coverOf, defaultTaxId, ledger, num, peakCrew, priceMode, rateFor, taxRatesOf, unitList } from './gearLedger.js';
+import { bringForm, costOf, coverOf, ledger, num, peakCrew, priceMode, rateFor, unitList } from './gearLedger.js';
 import { usdCents } from './gearCost.js';
 import { packInfo, flipParts, inOrder, moveShown, withSaved } from './gearPack.js';
 import { linkMembers } from './crewLink.js';
@@ -2026,12 +2026,58 @@ const Num = ({ label, value, onChange, usd: money, hint }) => (
   </label>
 );
 
+// pick from the rates other items use, or type a new one
+function TaxField({ v, up, trip }) {
+  const [draft, setDraft] = useState(null);
+  const pct = (x) => +num(x).toFixed(3);
+  const cur = pct(rateFor(trip, v));
+  const rates = [...new Set([...(trip.gear || []).map((g) => pct(rateFor(trip, g))), cur])].filter((x) => x > 0).sort((a, b) => a - b);
+  return (
+    <>
+      <label className="field">
+        <span className="label">Tax rate</span>
+        <select
+          className="sel"
+          value={draft !== null ? 'new' : cur > 0 ? String(cur) : ''}
+          onChange={(e) => {
+            const x = e.target.value;
+            setDraft(x === 'new' ? '' : null);
+            if (x !== 'new') up('tp', x);
+          }}
+        >
+          <option value="">No tax</option>
+          {rates.map((x) => (
+            <option key={x} value={String(x)}>{`${x}%`}</option>
+          ))}
+          <option value="new">Add tax rate…</option>
+        </select>
+      </label>
+      {draft !== null ? (
+        <div className="numRow" onBlur={() => setDraft(null)}>
+          <label className="num">
+            <span className="numKey">New rate %</span>
+            <span className="numBox">
+              <input
+                inputMode="decimal"
+                autoFocus
+                value={draft}
+                placeholder="0"
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  up('tp', e.target.value);
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </span>
+          </label>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 // how an item is priced: a flat fee or a price per day, with one amount
-const pctText = (r, t, def) => `${num(r.id === def ? t.taxRate : r.pct)}%`;
 function PriceField({ v, up, days, trip }) {
-  const rates = taxRatesOf(trip);
-  const def = defaultTaxId(trip);
-  const picked = rates.some((r) => r.id === v.tr) ? v.tr : def;
   const mode = priceMode(v, days);
   const key = mode === 'day' ? 'd' : 'f';
   return (
@@ -2051,22 +2097,7 @@ function PriceField({ v, up, days, trip }) {
         <button type="button" className={'chip' + (v.dk ? ' on' : '')} aria-pressed={!!v.dk} onClick={() => up('dk', v.dk ? '' : 'pct')}>
           Discounted
         </button>
-        <button type="button" className={'chip' + (v.tx ? ' on' : '')} aria-pressed={!!v.tx} onClick={() => up('tx', !v.tx)}>
-          No tax rate applied
-        </button>
       </div>
-      {rates.length > 1 && !v.tx ? (
-        <>
-          <span className="label">Tax rate</span>
-          <div className="chips">
-            {rates.map((r) => (
-              <button type="button" key={r.id} className={'chip' + (picked === r.id ? ' on' : '')} aria-pressed={picked === r.id} onClick={() => up('tr', r.id === def ? '' : r.id)}>
-                {[r.name, pctText(r, trip, def), r.id === def && 'default'].filter(Boolean).join(' · ')}
-              </button>
-            ))}
-          </div>
-        </>
-      ) : null}
       {v.dk ? (
         <>
           <div className="chips">
@@ -2081,6 +2112,7 @@ function PriceField({ v, up, days, trip }) {
           </div>
         </>
       ) : null}
+      <TaxField v={v} up={up} trip={trip} />
     </>
   );
 }
@@ -3194,7 +3226,7 @@ function gearStatus(it) {
   const cost = it.rent > 0.005 && it.total > 0 ? (Math.abs(it.rent - 1) < 0.005 ? ` · ${usd(it.total)} to rent` : ` · ${usd(it.unit)} each · ${usd(it.total)} total`) : '';
   const v = it.raw;
   const off = num(v.dv) > 0 && v.dk ? (v.dk === 'pct' ? `${num(v.dv)}% off` : `${usdCents(num(v.dv))} off`) : '';
-  const marks = it.rent > 0.005 ? [off, v.tx && 'no tax rate applied'].filter(Boolean).map((x) => ' · ' + x).join('') : '';
+  const marks = it.rent > 0.005 && off ? ` · ${off}` : '';
   return { text: `${totalText(it)}${cost}${marks}`, k: it.rent > 0.005 ? 'rent' : 'own' };
 }
 
@@ -3202,7 +3234,7 @@ function gearStatus(it) {
 // edit an item's name, category, price and description, or remove it
 function ItemEdit({ it, s, days, cats, patch }) {
   const T = useTip();
-  const v = { n: it.name, c: it.cat, s: it.split, r: it.req, f: it.raw.f, d: it.raw.d, pm: it.raw.pm, dk: it.raw.dk, dv: it.raw.dv, tx: it.raw.tx, tr: it.raw.tr, nd: it.raw.nd, nq: it.raw.nq };
+  const v = { n: it.name, c: it.cat, s: it.split, r: it.req, f: it.raw.f, d: it.raw.d, pm: it.raw.pm, dk: it.raw.dk, dv: it.raw.dv, tx: it.raw.tx, tr: it.raw.tr, tp: it.raw.tp, nd: it.raw.nd, nq: it.raw.nq };
   return (
     <details className="gdet">
       <summary>Edit item</summary>
@@ -3524,7 +3556,7 @@ function GearRow({ it, s, crew, days, cats, me, name, you, open, onOpen }) {
 }
 
 function AddGear({ s, days, cats, onDone }) {
-  const [f, setF] = useState({ n: '', c: '', s: 'even', pm: 'flat', f: '', d: '', r: '' });
+  const [f, setF] = useState({ n: '', c: '', s: 'even', pm: 'flat', f: '', d: '', r: '', tp: '' });
   const T = useTip();
   const up = (k, v) => setF((x) => ({ ...x, [k]: v }));
   return (
@@ -3535,8 +3567,8 @@ function AddGear({ s, days, cats, onDone }) {
         className="btn"
         disabled={!f.n.trim() || !f.c}
         onClick={() => {
-          s.push('gear', { n: f.n.trim(), c: f.c, s: f.s, r: f.r, pm: f.pm, f: f.f, d: f.d, ...(f.dk ? { dk: f.dk, dv: f.dv } : {}), ...(f.tx ? { tx: true } : {}), ...(f.tr ? { tr: f.tr } : {}), ...(f.nd ? { nd: f.nd, ...(f.nd === 'set' ? { nq: f.nq } : {}) } : {}), ...(f.note && f.note.trim() ? { note: f.note.trim() } : {}), e: {} });
-          setF({ n: '', c: f.c, s: f.s, pm: 'flat', f: '', d: '', r: '', note: '' });
+          s.push('gear', { n: f.n.trim(), c: f.c, s: f.s, r: f.r, pm: f.pm, f: f.f, d: f.d, ...(f.dk ? { dk: f.dk, dv: f.dv } : {}), tp: f.tp, ...(f.nd ? { nd: f.nd, ...(f.nd === 'set' ? { nq: f.nq } : {}) } : {}), ...(f.note && f.note.trim() ? { note: f.note.trim() } : {}), e: {} });
+          setF({ n: '', c: f.c, s: f.s, pm: 'flat', f: '', d: '', r: '', tp: '', note: '' });
           onDone();
         }}
       >
@@ -5027,53 +5059,6 @@ function Shuttle({ s }) {
   );
 }
 
-function TaxRates({ s }) {
-  const t = s.trip;
-  const rates = taxRatesOf(t);
-  const def = defaultTaxId(t);
-  // the list is saved with the default's percent kept current, so switching defaults loses nothing
-  const current = rates.map((r) => (r.id === def ? { ...r, pct: t.taxRate ?? '' } : r));
-  const save = (list, id = def) => s.set({ taxRates: list, taxDef: id, taxRate: (list.find((r) => r.id === id) || {}).pct ?? '' });
-  const edit = (id, p) => save(current.map((r) => (r.id === id ? { ...r, ...p } : r)));
-  const add = () => save([...current, { id: uid(), name: '', pct: '' }]);
-  return (
-    <div className="mt">
-      {rates.length > 1 ? <span className="label">Tax rates</span> : null}
-      {current.map((r) =>
-        rates.length > 1 ? (
-          <div className="card mb-s" key={r.id}>
-            <div className="row">
-              <Field label="Name" value={r.name || ''} onChange={(e) => edit(r.id, { name: e.target.value })} />
-              <Field className="narrow" label="Rate %" inputMode="decimal" value={r.pct ?? ''} placeholder="0" onChange={(e) => edit(r.id, { pct: e.target.value })} />
-            </div>
-            <div className="chips">
-              <button type="button" className={'chip' + (r.id === def ? ' on' : '')} aria-pressed={r.id === def} onClick={() => save(current, r.id)}>
-                Default
-              </button>
-              {r.id !== def ? (
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => window.confirm(`Remove ${r.name || 'this rate'}? Items using it go back to the default.`) && save(current.filter((x) => x.id !== r.id))}
-                >
-                  Remove
-                </button>
-              ) : null}
-            </div>
-          </div>
-        ) : (
-          <div className="numRow" key={r.id}>
-            <Num label="Tax rate %" value={r.pct} onChange={(x) => s.set({ taxRate: x, ...(t.taxRates && t.taxRates.length ? { taxRates: [{ ...r, pct: x }] } : {}) })} />
-          </div>
-        )
-      )}
-      <button type="button" className="btn ghost mt-s" onClick={add}>
-        Add tax rate
-      </button>
-    </div>
-  );
-}
-
 function Ledger({ s }) {
   const t = s.trip;
   const pay = t.pay || [];
@@ -5230,7 +5215,6 @@ function Ledger({ s }) {
       </button>
       {pay.length > 0 && <div className="muted mt-s">{usdCents(potted)} paid so far</div>}
       {L.loose > 0.005 && <div className="muted">{usdCents(L.loose)} unclaimed</div>}
-      <TaxRates s={s} />
     </>
   );
 }
