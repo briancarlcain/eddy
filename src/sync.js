@@ -61,6 +61,7 @@ export const acctList = () => rpc('acct_list', {});
 export const acctGet = (id, have) => rpc('acct_get', { p_trip: id, p_have: have || 0 });
 export const acctPut = (id, base, data, share = null) => rpc('acct_put', { p_trip: id, p_base: base, p_data: data, p_share: share });
 export const acctDelete = (id) => rpc('acct_delete', { p_trip: id });
+export const acctCrews = () => rpc('acct_crews', {});
 export const deleteMe = () => rpc('delete_my_account', {});
 
 // ---- members (v2): a trip has a private id; people are members with a per-device secret ----

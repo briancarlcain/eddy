@@ -722,6 +722,42 @@ function useStore() {
     });
   };
 
+  // a shared trip this login belongs to, but this device isn't connected to (reinstall, new phone, cleared
+  // storage): connect it and show the crew's copy. Private journal stays.
+  const relinkCrews = async (uid, deleted) => {
+    const seen = new Set();
+    for (const c of await remote.acctCrews()) {
+      if (!c.doc || seen.has(c.doc) || deleted.has(c.doc) || NOCLOUD(c.doc)) continue;
+      seen.add(c.doc);
+      const was = (stateRef.current.sync || {})[c.doc];
+      if (was && !was.removed) continue;
+      const member = remote.newSecret();
+      const g = await remote.v2Get(c.trip, member, 0);
+      if (!g || !g.data) continue;
+      const { _river, ...doc } = g.data;
+      const old = stateRef.current.trips.find((t) => t.id === doc.id);
+      try {
+        if (old) localStorage.setItem('eddy.v1.preCrew.' + doc.id, JSON.stringify(old));
+      } catch {}
+      commit((s0) => {
+        const have = s0.trips.find((t) => t.id === doc.id);
+        const empty = { crew: [], boats: [], cars: [], places: [], gear: [], meals: [], log: [], pay: [], plans: {} };
+        const next = withJournal({ ...empty, ...doc }, have);
+        return {
+          ...s0,
+          trips: have ? s0.trips.map((t) => (t.id === doc.id ? next : t)) : [next, ...s0.trips],
+          active: s0.active || doc.id,
+          rivers: adoptRiver(s0, g.data),
+          sync: { ...(s0.sync || {}), [doc.id]: { code: '', trip: c.trip, member, acct: uid, me: g.me, role: g.role, version: g.version, h: hashOf(g.data) } },
+          cloud: { ...s0.cloud, trips: { ...s0.cloud.trips, [doc.id]: { ...((s0.cloud.trips || {})[doc.id] || { version: 0, h: '' }), fresh: true } } },
+        };
+      });
+      lastSrv.current[doc.id] = doc;
+      setInfo(doc.id, { role: g.role, me: g.me, members: g.members || [], activity: g.activity || [], inviteRole: g.invite_role || 'editor' });
+      setSt(doc.id, 'ok');
+    }
+  };
+
   const cloudSyncAll = useCallback(async () => {
     const sess = sessionRef.current;
     if (!sess || cloudBusy.current) return;
@@ -762,6 +798,7 @@ function useStore() {
           }
         }
       }
+      await relinkCrews(sess.user.id, new Set(list.filter((r) => r.deleted).map((r) => r.trip_id))).catch(() => {});
       for (const t of [...stateRef.current.trips]) if (!NOCLOUD(t.id)) await cloudSyncTrip(t.id, byId.get(t.id) && !byId.get(t.id).deleted ? byId.get(t.id) : null);
       setCloudStatus('ok');
     } catch {
@@ -5368,17 +5405,19 @@ function Members({ s, part }) {
           </div>
         ) : null}
         {role !== 'viewer' && !ent.removed && inv.need ? <Account s={s} why="Sign in so you stay one person on this trip, on every device you use." /> : null}
-        {role !== 'viewer' && !ent.removed && !inv.need ? (
+        {role !== 'viewer' && !ent.removed && !inv.need && (ent.code || owner) ? (
           <div className="card formCard mb">
             <span className="label">Invite</span>
-            <div className="row">
-              <button className="btn" disabled={inv.busy} onClick={() => inv.send(false)}>
-                Invite people
-              </button>
-              <button className="btn ghost" disabled={inv.busy} onClick={() => inv.send(true)}>
-                Copy link
-              </button>
-            </div>
+            {ent.code ? (
+              <div className="row">
+                <button className="btn" disabled={inv.busy} onClick={() => inv.send(false)}>
+                  Invite people
+                </button>
+                <button className="btn ghost" disabled={inv.busy} onClick={() => inv.send(true)}>
+                  Copy link
+                </button>
+              </div>
+            ) : null}
             {inv.msg ? <div className="muted mb-s">{inv.msg}</div> : null}
             {owner ? (
               <>
@@ -5474,12 +5513,12 @@ function SyncCard({ s, t }) {
         </>
       ) : (
         <>
-          <div className="syncCode" aria-label="Join code">{remote.showCode(ent.code)}</div>
+          {ent.code ? <div className="syncCode" aria-label="Join code">{remote.showCode(ent.code)}</div> : null}
           <div className="muted mb-s">
-            <Icon name="cloud" size={14} /> {syncLabel(st, !!ent.owner)}. Anyone with this code can view and edit the trip.
+            <Icon name="cloud" size={14} /> {syncLabel(st, !!ent.owner)}{ent.code ? '. Anyone with this code can view and edit the trip.' : ''}
           </div>
           <div className="row">
-            {inv.need ? null : (
+            {inv.need || !ent.code ? null : (
               <>
                 <button className="btn" onClick={() => inv.send(false)}>
                   Invite people
